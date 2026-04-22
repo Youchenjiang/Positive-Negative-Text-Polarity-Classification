@@ -1,6 +1,6 @@
 # Positive-Negative-Text-Polarity-Classification
 
-This repository now includes a minimal end-to-end Kaggle pipeline in `/home/runner/work/Positive-Negative-Text-Polarity-Classification/Positive-Negative-Text-Polarity-Classification/pipeline.py` that matches the four-stage implementation blueprint:
+This repository now includes a minimal end-to-end Kaggle pipeline in `pipeline.py` that matches the four-stage implementation blueprint:
 
 1. **Data cleaning**
    - Repairs broken contractions like `can t -> can't`
@@ -18,7 +18,7 @@ This repository now includes a minimal end-to-end Kaggle pipeline in `/home/runn
 ## Usage
 
 ```bash
-python /home/runner/work/Positive-Negative-Text-Polarity-Classification/Positive-Negative-Text-Polarity-Classification/pipeline.py \
+python pipeline.py \
   --train-csv /path/to/train_2022.csv \
   --test-csv /path/to/test_no_answer_2022.csv \
   --output-csv /path/to/submission.csv
@@ -27,5 +27,5 @@ python /home/runner/work/Positive-Negative-Text-Polarity-Classification/Positive
 ## Quick validation
 
 ```bash
-python -m unittest discover -s /home/runner/work/Positive-Negative-Text-Polarity-Classification/Positive-Negative-Text-Polarity-Classification/tests -q
+python -m unittest discover -s tests -q
 ```

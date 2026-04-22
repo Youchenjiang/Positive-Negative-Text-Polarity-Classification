@@ -6,6 +6,7 @@ from typing import Iterable, List, Optional
 
 
 NOISE_TOKENS = {"num_extend"}
+DEFAULT_THRESHOLD_STEPS = 81
 
 
 def clean_text(text: str) -> str:
@@ -46,7 +47,7 @@ def write_submission(output_path: str, predictions: Iterable[int]) -> None:
         writer = csv.writer(f)
         writer.writerow(["row_id", "LABEL"])
         for idx, pred in enumerate(predictions):
-            label = 1 if int(pred) == 1 else 0
+            label = 1 if int(pred) > 0 else 0
             writer.writerow([idx, label])
 
 
@@ -68,6 +69,7 @@ def run_pipeline(
     weight_decay: float = 0.01,
     epochs: int = 3,
     eval_ratio: float = 0.15,
+    threshold_steps: int = DEFAULT_THRESHOLD_STEPS,
     seed: int = 42,
 ) -> float:
     """Train a transformer classifier, optimize threshold, and generate submission."""
@@ -172,7 +174,7 @@ def run_pipeline(
 
     best_threshold = 0.5
     best_acc = -1.0
-    for threshold in np.linspace(0.1, 0.9, 81):
+    for threshold in np.linspace(0.1, 0.9, threshold_steps):
         preds = (val_probs >= threshold).astype(int)
         acc = accuracy_score(val_labels, preds)
         if acc > best_acc:
@@ -199,6 +201,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--weight-decay", type=float, default=0.01)
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--eval-ratio", type=float, default=0.15)
+    parser.add_argument("--threshold-steps", type=int, default=DEFAULT_THRESHOLD_STEPS)
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args()
 
@@ -216,6 +219,7 @@ if __name__ == "__main__":
         weight_decay=args.weight_decay,
         epochs=args.epochs,
         eval_ratio=args.eval_ratio,
+        threshold_steps=args.threshold_steps,
         seed=args.seed,
     )
     print(f"Best threshold: {threshold:.3f}")

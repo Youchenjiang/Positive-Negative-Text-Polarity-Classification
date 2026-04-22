@@ -14,7 +14,7 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("i'm", cleaned)
         self.assertNotIn("num_extend", cleaned.lower())
 
-    def test_write_submission_outputs_kaggle_format(self):
+    def test_write_submission_outputs_kaggle_format_and_binary_labels(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             output = Path(tmpdir) / "submission.csv"
             write_submission(str(output), [1, 0, 5])
@@ -25,7 +25,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(rows[0], ["row_id", "LABEL"])
         self.assertEqual(rows[1], ["0", "1"])
         self.assertEqual(rows[2], ["1", "0"])
-        self.assertEqual(rows[3], ["2", "0"])
+        # Non-zero values are normalized to positive label 1.
+        self.assertEqual(rows[3], ["2", "1"])
 
 
 if __name__ == "__main__":
