@@ -71,3 +71,30 @@ row_id,LABEL
 ## 8) 競賽規則提醒
 - 此競賽標示為個人賽（INDIVIDUAL），不允許組隊。
 - 獎勵為 Kudos，不提供 Points 或 Medals。
+
+## 9) 專案海報觀察帶來的可遷移啟發
+
+以下為觀察專案根目錄海報後，可轉用到本題（文字極性分類）的重點。  
+注意：海報多來自 `Boy or Girl` 題目（tabular），所以採「方法論轉移」而非直接照搬特徵。
+
+1. **避免資料洩漏要制度化，不靠人工記憶**
+   - 啟發：多張海報都強調 `Pipeline encapsulation` 與 fold 內處理，避免假高分。
+   - 套用：文字題的清理、向量化、標準化、特徵選擇都要在訓練 fold 內 fit，再套到 valid fold。
+2. **穩定性優先於單次高分**
+   - 啟發：海報指出單看 CV 或單看 public 都會偏誤，應看跨指標一致性與方差。
+   - 套用：除了 mean accuracy，必須追蹤 fold std、錯誤型態與提交後 public 反饋。
+3. **異常/噪音資料先偵測，再決定是否剔除**
+   - 啟發：有隊伍用 troll/noise score 找出明顯異常樣本，CV 有可見改善。
+   - 套用：在本題可建立「疑似噪音句」規則（極短、符號異常、重複怪句）做 side ablation，不直接硬刪。
+4. **模型融合與投票比單模型更可能拉開差距**
+   - 啟發：多份海報都採 stacking / blending / multi-seed voting，且私榜更穩。
+   - 套用：本題主線可用 `RoBERTa` 多 seed + `DeBERTa` 跨 backbone soft-vote。
+5. **特徵工程要做消融驗證，不用直覺拍板**
+   - 啟發：海報多以 ablation 證明哪些特徵真的有效（而非看起來合理）。
+   - 套用：對 negation、contrast、tail-emphasis、normalization 都應維持單變因實驗。
+
+### 由海報啟發的下一步實作清單
+- 建立「零洩漏」實驗模板（fold 內 fit / fold 外 transform）並固定 seed。
+- 在報告中新增 `穩定性欄位`：CV 均值、CV 標準差、public 分數與其差異。
+- 對 top 候選建立 `safe + upside` 提交池，維持每日兩次提交策略。
+- 在主線模型上做多 seed 集成，再評估是否加入 pseudo-label。
