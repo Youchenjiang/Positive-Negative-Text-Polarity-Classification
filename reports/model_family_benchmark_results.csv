@@ -1,0 +1,6 @@
+family,accuracy,f1,train_seconds,infer_seconds,notes
+roberta_base,0.825,0.8341232227488151,23.051770448684692,0.49405622482299805,"roberta-base fine-tuning (2 epochs, max_len=128)"
+bert_base_uncased,0.7775,0.7875894988066826,22.77389621734619,0.37601637840270996,"bert-base-uncased fine-tuning (2 epochs, max_len=128)"
+embedding_logreg,0.7475,0.7506172839506173,5.996707439422607,0.15960454940795898,MiniLM sentence embedding + LogisticRegression
+tfidf_logreg,0.6725,0.6932084309133489,0.45629119873046875,0.09359526634216309,"word(1,2)+char(3,5) TF-IDF with LogisticRegression"
+tfidf_linearsvc,0.6575,0.6806526806526807,0.42545509338378906,0.06745767593383789,"word(1,2)+char(3,5) TF-IDF with LinearSVC"
