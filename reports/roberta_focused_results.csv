@@ -1,0 +1,11 @@
+exp_id,hypothesis,accuracy,f1,train_seconds,infer_seconds,text_mode,learning_rate,epochs,batch_size,grad_accum,max_len,weight_decay,warmup_steps,label_smoothing,seed
+R04,Longer training could improve contextual fitting.,0.8375,0.8441247002398081,48.37340784072876,0.7387003898620605,raw,2e-05,3.0,16,1,128,0.01,150,0.0,42
+R03,Higher LR may find stronger minima quickly.,0.835,0.8421052631578947,23.922297716140747,0.38703179359436035,raw,3e-05,2.0,16,1,128,0.01,100,0.0,42
+R10,Label smoothing may improve generalization on borderline texts.,0.82,0.8208955223880597,23.358596801757812,0.4004237651824951,raw,2e-05,2.0,16,1,128,0.01,100,0.05,42
+R07,Higher weight decay may reduce overfitting.,0.8175,0.8170426065162907,24.008265256881714,0.37161993980407715,raw,2e-05,2.0,16,1,128,0.05,100,0.0,42
+R01,Reference setting from family benchmark.,0.8125,0.8129675810473815,23.50189208984375,0.5132501125335693,raw,2e-05,2.0,16,1,128,0.01,100,0.0,42
+R05,Longer max_len may capture full sentiment turns.,0.8125,0.8129675810473815,32.55387902259827,0.6650691032409668,raw,2e-05,2.0,16,1,160,0.01,100,0.0,42
+R09,Contraction repair may help negation-heavy phrases.,0.8025,0.8068459657701712,23.756841897964478,0.4788336753845215,contractions,2e-05,2.0,16,1,128,0.01,100,0.0,42
+R06,Smaller batch with accumulation can regularize training.,0.8,0.7916666666666666,44.42827081680298,0.3643631935119629,raw,2e-05,2.0,8,2,128,0.01,100,0.0,42
+R02,Lower LR may stabilize updates for ambiguous samples.,0.795,0.7918781725888325,23.779430866241455,0.42595767974853516,raw,1e-05,2.0,16,1,128,0.01,100,0.0,42
+R08,Basic normalization could reduce spacing noise.,0.79,0.7961165048543689,22.980303525924683,0.3721611499786377,basic,2e-05,2.0,16,1,128,0.01,100,0.0,42
