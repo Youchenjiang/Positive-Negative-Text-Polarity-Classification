@@ -1,6 +1,6 @@
 # Day 1 Leaderboard Analysis: Critical Findings
 **Date**: 2026-04-25  
-**Status**: 🚨 Significant OOF↔Public Divergence
+**Status**: Public/Private Split Aware Diagnostic (33% public, 67% private)
 
 ---
 
@@ -19,13 +19,27 @@
 
 ---
 
+## Rule-Aware Interpretation (Kaggle 33% Public / 67% Private)
+
+Competition rule reminder:
+
+"This leaderboard is calculated with approximately 33% of the test data. The final results will be based on the other 67%, so the final standings may be different."
+
+Implications for interpretation:
+- A single public score is noisy and should not be treated as final truth.
+- OOF vs public gaps can happen on small datasets and partial-test leaderboard settings.
+- Strategy decisions should use trend across multiple submissions, not one score alone.
+- However, extremely anomalous outputs (e.g., near-random 0.50) still require implementation-level debugging.
+
+---
+
 ## Critical Issues Identified
 
 ### 🔴 Issue 1: Massive OOF↔Public Divergence (Seed 45)
 **Observation**: 
 - OOF accuracy: 0.8355 (excellent on validation folds)
 - Public score: 0.75316 (9% lower than OOF)
-- Gap magnitude: 0.08234 (extremely unusual)
+- Gap magnitude: 0.08234 (large; may be amplified by 33% public sampling noise)
 
 **Root Cause Hypotheses**:
 1. **Distribution shift**: Test set (public) differs fundamentally from training distribution
@@ -46,9 +60,9 @@
    - CSV structure correct (11,001 rows, row_id + LABEL)
    - But: possible label encoding mismatch (0/1 vs class names)
 
-**Impact**: 
-- K-fold OOF is **not a reliable proxy** for public leaderboard on this dataset
-- Invalidates entire multi-seed ensemble strategy built on OOF optimization
+**Impact (revised)**: 
+- Current evidence suggests OOF has weak short-term correlation with public for this run.
+- This does **not** prove K-fold is universally invalid; it means we need additional submissions and private-LB-aware risk control.
 
 ---
 
@@ -58,24 +72,23 @@
 - Expected: ~0.8360 based on constituent seeds' OOF scores
 
 **Root Cause Analysis**:
-1. **Incorrect ensemble formula**:
-   - Hypothesis: Soft-vote computed on OOF folds, not on test set predictions
-   - Issue: `generate_softvote_ensemble.py` reads OOF probabilities (trained on fold-specific models)
-   - But each fold model may have **different decision boundaries** (e.g., fold 1 might prefer class 1, fold 2 prefers class 0)
-   - Averaging OOF probs from different models ≠ valid ensemble
+1. **Incorrect data join target (confirmed by checklist)**:
+   - `generate_softvote_ensemble.py` uses test `row_id` as base, then left-joins train OOF probabilities by `row_id`.
+   - Simulated merge result: only 2,000/11,000 rows overlap; 9,000/11,000 rows have missing probabilities.
+   - Missing-rate in probability columns: 81.8182%.
 
-2. **Label mismatch or encoding error**:
-   - OOF CSV may have 0-indexed labels (0, 1) but test submission expects 1-indexed (1, 2)
-   - Or: soft-vote formula inadvertently flipped or miscalculated
+2. **Prediction distribution collapse (confirmed by checklist)**:
+   - Soft-vote label distribution: class 0 = 90.7364%, class 1 = 9.2636%.
+   - Seed45 label distribution: class 0 = 48.4455%, class 1 = 51.5545%.
+   - Soft-vote vs seed45 agreement is only 48.58%, indicating unstable/invalid ensemble behavior.
 
-3. **Missing test-set predictions**:
-   - Script averages **OOF probabilities** (fold validation), not **test probabilities**
-   - True ensemble should average predictions on test set from each seed's trained model
-   - Current approach: training on fold-specific models with no shared test path
+3. **Missing true test-probability ensemble pipeline**:
+   - Script averages joined OOF probabilities, not independently generated per-seed test probabilities from consistent pipelines.
+   - True soft-vote should aggregate test-time probabilities from valid per-seed inference outputs.
 
 **Impact**: 
-- Soft-vote ensemble is **fundamentally broken** for this setup
-- Needs complete redesign: train 4 full models independently, average their test predictions
+- The submitted soft-vote file is technically unreliable due to join/probability integrity issues.
+- The fix priority is implementation correction first, then leaderboard re-evaluation.
 
 ---
 
@@ -99,8 +112,8 @@
 
 ## Diagnosis: Why OOF Failed as Proxy
 
-### Fundamental Problem
-The dataset exhibits **strong domain shift** between train/validation (OOF) and test (public):
+### Fundamental Problem (Reframed)
+The combined effect of (a) 33% public sampling noise and (b) possible domain shift can decouple OOF from public in short windows:
 
 - **OOF evaluation**: Stratified K-fold on same 2000 samples
   - Measures generalization within same distribution
@@ -113,16 +126,37 @@ The dataset exhibits **strong domain shift** between train/validation (OOF) and 
 ### Evidence
 - OOF scores 0.83+ (very high)
 - Public scores ~0.756 (competitive but lower)
-- Soft-vote worst: 0.502 (suggests fundamental mismatch)
+- Soft-vote 0.502 with 81.8% merged-probability missing-rate (suggests pipeline bug)
+
+---
+
+## Executed Soft-Vote Technical Checklist
+
+Checklist scope: format integrity, row alignment, label distribution, merge validity.
+
+| Check Item | Result | Interpretation |
+|---|---:|---|
+| `seed45` rows | 11,000 | Valid submission size |
+| `softvote` rows | 11,000 | Valid submission size |
+| `seed45` vs `softvote` row_id identical | Yes | File shape alignment is fine |
+| `seed45` label distribution | 0: 48.45%, 1: 51.55% | Balanced prediction |
+| `softvote` label distribution | 0: 90.74%, 1: 9.26% | Collapsed/biased output |
+| `softvote` vs `seed45` agreement | 48.58% | Ensemble behavior inconsistent |
+| Simulated merge overlap (`test row_id` join `OOF row_id`) | 2,000 / 11,000 | Limited overlap |
+| Simulated merge NaN rate (`oof_prob_0/1`) | 81.8182% | Critical probability loss |
+
+Checklist conclusion:
+- Confirmed major implementation flaw in soft-vote generation path.
+- This specific 0.502 result should be treated as a faulty submission outcome, not as evidence that ensembling is inherently bad.
 
 ---
 
 ## Implications for Day 2+ Strategy
 
-### ❌ Invalidated Approaches
-1. **Multi-seed soft-vote ensemble** (current form) — Broken, needs redesign
-2. **OOF-based optimization** — Not predictive of public leaderboard
-3. **Scaling training to more seeds** (Path B) — Won't help if OOF is meaningless
+### ❌ Invalidated / Suspended (Current Evidence)
+1. **Current soft-vote implementation** — Broken, must fix before any ensemble conclusion.
+2. **Single-submission OOF→public inference** — Insufficient evidence under 33/67 rule.
+3. **Immediate scaling to more seeds without pipeline fix** — High risk of wasting submission budget.
 
 ### ✅ Revised Path Forward
 
@@ -160,7 +194,8 @@ The dataset exhibits **strong domain shift** between train/validation (OOF) and 
 
 ### Recommended Action
 - **Select**: `candidate_01_R04.csv` (0.75647, best known)
-- Keep exploring, but don't finalize submissions until we understand R04's success
+- Keep seed45 as a monitored alternative signal (not final conclusion).
+- Re-run ensemble only after fixing probability-source and join logic.
 
 ---
 
@@ -190,6 +225,7 @@ The dataset exhibits **strong domain shift** between train/validation (OOF) and 
 2. **K-fold OOF doesn't guarantee ensemble quality**: Averaging OOF probs ≠ averaging test preds
 3. **Baseline comparison is critical**: Always measure against previous best before declaring victory
 4. **Single seed is high-variance**: 0.8355 OOF → 0.75316 public shows randomness in test predictions
+5. **Public/private split matters**: 33% public requires trend-based judgement, not one-shot judgement
 
 ---
 
