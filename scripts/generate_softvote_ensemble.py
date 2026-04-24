@@ -1,35 +1,85 @@
 #!/usr/bin/env python3
-"""Generate soft-vote ensemble from multiple seed candidates."""
-import pandas as pd
-import numpy as np
+"""Generate a valid soft-vote ensemble from test-probability files.
+
+Each input CSV must contain:
+- row_id
+- prob_0
+- prob_1
+"""
+
+from __future__ import annotations
+
+import argparse
 from pathlib import Path
 
-# Read candidates
-seeds = [42, 43, 44, 45]
-dfs = []
-for seed in seeds:
-    path = f"submission_candidates/candidate_kf5_seed{seed}_r04.csv"
+import numpy as np
+import pandas as pd
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Generate soft-vote ensemble from test probabilities")
+    parser.add_argument(
+        "--inputs",
+        nargs="+",
+        required=True,
+        help="Input test probability csv files (each must have row_id, prob_0, prob_1)",
+    )
+    parser.add_argument("--output", required=True, help="Output submission csv path")
+    return parser.parse_args()
+
+
+def load_prob_file(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path)
-    dfs.append(df)
+    required_cols = {"row_id", "prob_0", "prob_1"}
+    missing = required_cols.difference(df.columns)
+    if missing:
+        raise ValueError(f"{path} missing columns: {sorted(missing)}")
 
-# Align by row_id and ensemble
-base_df = dfs[0][["row_id"]].copy()
-probs = []
+    out = df[["row_id", "prob_0", "prob_1"]].copy()
+    out["row_id"] = out["row_id"].astype(int)
+    out["prob_0"] = out["prob_0"].astype(float)
+    out["prob_1"] = out["prob_1"].astype(float)
+    return out
 
-for i, seed in enumerate(seeds):
-    oof_path = f"reports/roberta_kfold_oof_seed{seed}_r04.csv"
-    oof_df = pd.read_csv(oof_path)
-    merged = base_df.merge(oof_df[["row_id", "oof_prob_0", "oof_prob_1"]], on="row_id", how="left")
-    prob_0 = merged["oof_prob_0"].values
-    prob_1 = merged["oof_prob_1"].values
-    probs.append(np.stack([prob_0, prob_1], axis=1))
 
-# Soft vote: average probabilities
-avg_probs = np.mean(probs, axis=0)
-ensemble_pred = np.argmax(avg_probs, axis=1).astype(int)
+def main() -> None:
+    args = parse_args()
 
-# Save
-output_df = pd.DataFrame({"row_id": base_df["row_id"].values, "LABEL": ensemble_pred})
-output_df.to_csv("submission_candidates/candidate_kf5_seed42454445_softvote_r04.csv", index=False)
+    input_paths = [Path(p) for p in args.inputs]
+    if len(input_paths) < 2:
+        raise ValueError("Need at least two input files for ensemble")
 
-print(f"Soft-vote ensemble generated: {len(output_df)} rows")
+    prob_frames = []
+    for path in input_paths:
+        if not path.exists():
+            raise FileNotFoundError(f"Input not found: {path}")
+        prob_frames.append(load_prob_file(path))
+
+    base = prob_frames[0][["row_id"]].copy()
+
+    prob_arrays = []
+    for idx, frame in enumerate(prob_frames, start=1):
+        merged = base.merge(frame, on="row_id", how="left")
+        if merged[["prob_0", "prob_1"]].isna().any().any():
+            missing_rows = int(merged[["prob_0", "prob_1"]].isna().any(axis=1).sum())
+            raise ValueError(
+                f"Input #{idx} has {missing_rows} rows with missing probabilities after row_id alignment"
+            )
+        prob_arrays.append(merged[["prob_0", "prob_1"]].to_numpy(dtype=np.float32))
+
+    avg_prob = np.mean(np.stack(prob_arrays, axis=0), axis=0)
+    pred = np.argmax(avg_prob, axis=1).astype(int)
+
+    out = pd.DataFrame({"row_id": base["row_id"].to_numpy(), "LABEL": pred})
+    out_path = Path(args.output)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(out_path, index=False)
+
+    print(f"Ensemble generated: {out_path}")
+    print(f"Rows: {len(out)}")
+    class_counts = out["LABEL"].value_counts().sort_index().to_dict()
+    print(f"Label counts: {class_counts}")
+
+
+if __name__ == "__main__":
+    main()

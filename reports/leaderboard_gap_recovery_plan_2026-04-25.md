@@ -1,5 +1,7 @@
 # Leaderboard Gap Recovery Plan (2026-04-25)
 
+Update note (same day): Day 1 submission quota has been used. Plan below is revised to start from Day 2 with corrected ensemble pipeline.
+
 ## 1) Current Situation Snapshot
 
 - Competition remaining time: 7 days.
@@ -44,12 +46,12 @@ Train/test distribution is not identical; therefore, relying on one split or one
 ## 5) Execution Pipeline (Technical Standard)
 
 Main script for robust candidate generation:
-- scripts/roberta_kfold_ensemble.py
+- scripts/roberta_kfold_ensemble_v2.py
 
 Recommended baseline command (R04-like profile + K-fold):
 
 ```bash
-python scripts/roberta_kfold_ensemble.py \
+python scripts/roberta_kfold_ensemble_v2.py \
   --model-name roberta-base \
   --n-splits 5 \
   --seed 42 \
@@ -62,6 +64,7 @@ python scripts/roberta_kfold_ensemble.py \
   --warmup-steps 150 \
   --label-smoothing 0.0 \
   --submission-output submission_candidates/candidate_kf5_seed42_r04.csv \
+  --test-prob-output reports/test_prob_seed42_r04.csv \
   --oof-output reports/roberta_kfold_oof_seed42_r04.csv \
   --report-output reports/roberta_kfold_report_seed42_r04.md
 ```
@@ -70,59 +73,67 @@ Recommended multi-seed command variants:
 - seed=43, output suffix seed43
 - seed=44, output suffix seed44
 
-If resources allow, run 3 seeds and ensemble their test probabilities externally.
+Correct soft-vote command (must use test probability files, not OOF):
+
+```bash
+python scripts/generate_softvote_ensemble.py \
+  --inputs reports/test_prob_seed42_r04.csv reports/test_prob_seed43_r04.csv reports/test_prob_seed44_r04.csv \
+  --output submission_candidates/candidate_kf5_seed424344_softvote_r04.csv
+```
+
+Guardrail:
+- Any ensemble run is invalid if inputs do not contain `row_id`, `prob_0`, `prob_1`.
+- Any ensemble run is invalid if row_id alignment produces missing probabilities.
 
 ## 6) Revised 7-Day Focused Schedule
 
-**Strategy shift: Converge immediately on two highest-ROI submission targets.**
+**Strategy shift: Day 1 consumed. Continue from Day 2 with pipeline correction + controlled submissions.**
 
-### Day 1 (TODAY): Deploy Dual Proof-of-Concept
+### Day 1 (Completed, no remaining quota)
 
-**Rationale:** Establish two anchors to measure OOF↔Public correlation and ensemble benefit before deep tuning.
+Observed outcomes:
+1. `candidate_kf5_seed45_r04.csv` public = 0.75316.
+2. `candidate_kf5_seed42454445_softvote_r04.csv` public = 0.50247.
+3. Root issue confirmed: old ensemble path incorrectly merged test row_id with train OOF probabilities.
+
+Action taken:
+1. Ensemble script corrected to require test probability files (`prob_0`, `prob_1`).
+2. K-fold v2 script now supports `--test-prob-output` for valid test-time ensembling.
+
+### Day 2: Recovery Day (No Submission if Quota Reset Not Available)
+
+Primary tasks:
+1. Reproduce two reference seeds (42, 44) using `roberta_kfold_ensemble_v2.py` with `--test-prob-output`.
+2. Generate corrected 2-seed/3-seed soft-vote files from test probabilities only.
+3. Run sanity checks:
+   - row count = 11,000
+   - label ratio is not collapsed (class 0 or 1 should not exceed 85% without reason)
+   - per-file row_id fully aligned, no NaN in probs
+
+Output targets:
+- reports/test_prob_seed42_r04.csv
+- reports/test_prob_seed44_r04.csv
+- submission_candidates/candidate_kf5_seed4244_softvote_r04_fix.csv
+
+If submission quota is available, submit:
+1. Safe: best single seed among reproduced runs.
+2. Upside: corrected soft-vote candidate.
+
+### Day 3: Add Diversity Carefully
 
 Tasks:
-1. Rerun seed 44 with new early-stopping enabled (patience=1, eval_strategy="epoch").
-2. Generate probability-level 4-seed soft-vote ensemble (seeds 42, 43, 44, 45).
-3. Prepare both for same-day submission.
+1. Add seed 43 test-prob output.
+2. Build corrected 3-seed soft-vote (42, 43, 44).
+3. Compare against best single-seed submission.
 
-Expected outputs:
-- submission_candidates/candidate_kf5_seed44_es_r04.csv (Safe)
-- submission_candidates/candidate_kf5_seed424345_softvote_es_r04.csv (Upside)
-- reports/day1_early_stopping_comparison.md
-
-Submission plan:
-1. Safe: seed44 + early stopping (direct validation of early-stopping benefit).
-2. Upside: 4-seed soft-vote ensemble (direct validation of ensemble ceiling).
-
-Critical decision signal:
-- If safe OOF jumps 0.002+: early stopping is valuable, pursue it Day 2+.
-- If upside OOF >> safe: ensemble is the growth path, expand seed count Days 2-3.
-- If both flat: signal data distribution mismatch, pivot to conservative holdout Day 2+.
-
-### Day 2: Decision Protocol Based on Day 1 Public Feedback
-
-**Conditional flows:**
-
-**Path A (Early Stopping Wins):**
-- Tasks: Expand early-stopping to seeds 43, 46, 47 (3 more seeds).
-- Build 4-seed ES soft-vote.
-- Submit best single ES model + ES ensemble.
-
-**Path B (Ensemble Wins):**
-- Tasks: Confirm 4-seed soft-vote was not noisy; expand to 6-seed soft-vote (add seeds 46, 47).
-- Confirm fold stability across extended seed range.
-- Submit best raw single seed (seed44) + 6-seed soft-vote.
-
-**Path C (Conservative Holdout):**
-- If Day 1 public scores are flat or regress:
-  - Run robust reproducibility check: rerun seed 44 three times, verify < 0.002 variance.
-  - If reproducible, keep seed44 as frozen anchor.
-  - Do not add new experimental variants; save budget for Day 4+.
+Submission plan (if quota available):
+1. Safe: best single-seed.
+2. Upside: corrected 3-seed soft-vote.
 
 
-### Day 3: Localized Single-Factor Tuning (If Path A/B, skip if Path C)
+### Day 4: Localized Single-Factor Tuning
 
-**Execute only if Day 1-2 public momentum is positive (public score > 0.765).**
+Execute only if corrected ensemble is stable (not random-like and no integrity errors).
 
 Tasks (one factor per run, keep all else fixed):
 1. Test learning_rate in [1.5e-5, 1.75e-5, 2.25e-5, 2.5e-5], best seed + ES.
@@ -130,7 +141,7 @@ Tasks (one factor per run, keep all else fixed):
 
 Generate 1-2 new candidates. Submit best.
 
-### Day 4: Freeze Candidate Pool
+### Day 5: Freeze Candidate Pool
 
 Tasks:
 1. Stop new experimentation.
@@ -144,14 +155,13 @@ Submission plan:
 1. Anchor + ensemble, or
 2. Anchor + best tuning variant.
 
-### Day 5-7: Conservative Finish
+### Day 6-7: Conservative Finish
 
 Tasks:
 1. No new experiments.
 2. Submit locked candidates only.
-3. Day 5: Anchor + Ensemble.
-4. Day 6: Anchor + best alternate (if public hasn't regressed).
-5. Day 7: Use final 2 slots on best historical pairing based on cumulative public scores.
+3. Day 6: Anchor + Ensemble.
+4. Day 7: Anchor + best alternate (if public hasn't regressed).
 
 ## 7) Candidate Naming Convention
 
@@ -207,6 +217,6 @@ Stop searching and lock pool if any condition is true:
 
 ## 11) Immediate Next 3 Actions
 
-1. Run Day 1 K-fold baseline command now.
-2. Record outputs and first safe candidate in daily log.
-3. Prepare Day 2 seed 43 and seed 44 runs.
+1. Run seed 42 and seed 44 with `roberta_kfold_ensemble_v2.py` and `--test-prob-output`.
+2. Generate corrected soft-vote from test probability files only.
+3. Record integrity checks (row_id alignment, NaN=0, label distribution) before next submission.

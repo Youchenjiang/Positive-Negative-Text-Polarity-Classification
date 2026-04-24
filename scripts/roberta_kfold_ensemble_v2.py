@@ -54,6 +54,7 @@ def main() -> None:
     parser.add_argument("--warmup-steps", type=int, default=150)
     parser.add_argument("--label-smoothing", type=float, default=0.0)
     parser.add_argument("--submission-output", default="submission_candidates/candidate_roberta_kfold_softvote.csv")
+    parser.add_argument("--test-prob-output", default="")
     parser.add_argument("--oof-output", default="reports/roberta_kfold_oof.csv")
     parser.add_argument("--report-output", default="reports/roberta_kfold_report.md")
     parser.add_argument("--tmp-dir", default="reports/.tmp/roberta_kfold")
@@ -141,6 +142,17 @@ def main() -> None:
     Path(args.submission_output).parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame({"row_id": test_df["row_id"].astype(int), "LABEL": test_pred}).to_csv(args.submission_output, index=False)
 
+    if args.test_prob_output:
+        Path(args.test_prob_output).parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(
+            {
+                "row_id": test_df["row_id"].astype(int),
+                "prob_0": test_prob[:, 0],
+                "prob_1": test_prob[:, 1],
+                "LABEL": test_pred,
+            }
+        ).to_csv(args.test_prob_output, index=False)
+
     Path(args.oof_output).parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(
         {
@@ -189,6 +201,7 @@ def main() -> None:
             "## Outputs",
             "",
             f"- submission: {args.submission_output}",
+            f"- test prob csv: {args.test_prob_output if args.test_prob_output else '(not saved)'}",
             f"- oof csv: {args.oof_output}",
         ]
     )
