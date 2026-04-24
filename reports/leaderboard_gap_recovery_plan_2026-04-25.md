@@ -72,101 +72,86 @@ Recommended multi-seed command variants:
 
 If resources allow, run 3 seeds and ensemble their test probabilities externally.
 
-## 6) 7-Day Detailed Schedule
+## 6) Revised 7-Day Focused Schedule
 
-### Day 1: Establish Robust Baseline
+**Strategy shift: Converge immediately on two highest-ROI submission targets.**
+
+### Day 1 (TODAY): Deploy Dual Proof-of-Concept
+
+**Rationale:** Establish two anchors to measure OOF↔Public correlation and ensemble benefit before deep tuning.
 
 Tasks:
-1. Run K-fold baseline with seed 42 using the command above.
-2. Verify OOF metrics and fold stability from report.
-3. Generate first safe submission candidate.
+1. Rerun seed 44 with new early-stopping enabled (patience=1, eval_strategy="epoch").
+2. Generate probability-level 4-seed soft-vote ensemble (seeds 42, 43, 44, 45).
+3. Prepare both for same-day submission.
 
 Expected outputs:
-- submission_candidates/candidate_kf5_seed42_r04.csv
-- reports/roberta_kfold_oof_seed42_r04.csv
-- reports/roberta_kfold_report_seed42_r04.md
+- submission_candidates/candidate_kf5_seed44_es_r04.csv (Safe)
+- submission_candidates/candidate_kf5_seed424345_softvote_es_r04.csv (Upside)
+- reports/day1_early_stopping_comparison.md
 
 Submission plan:
-1. Submit safe candidate first.
-2. If second slot remains, submit existing diverse backup (for example old R03 candidate).
+1. Safe: seed44 + early stopping (direct validation of early-stopping benefit).
+2. Upside: 4-seed soft-vote ensemble (direct validation of ensemble ceiling).
 
-### Day 2: Seed Robustness Expansion
+Critical decision signal:
+- If safe OOF jumps 0.002+: early stopping is valuable, pursue it Day 2+.
+- If upside OOF >> safe: ensemble is the growth path, expand seed count Days 2-3.
+- If both flat: signal data distribution mismatch, pivot to conservative holdout Day 2+.
+
+### Day 2: Decision Protocol Based on Day 1 Public Feedback
+
+**Conditional flows:**
+
+**Path A (Early Stopping Wins):**
+- Tasks: Expand early-stopping to seeds 43, 46, 47 (3 more seeds).
+- Build 4-seed ES soft-vote.
+- Submit best single ES model + ES ensemble.
+
+**Path B (Ensemble Wins):**
+- Tasks: Confirm 4-seed soft-vote was not noisy; expand to 6-seed soft-vote (add seeds 46, 47).
+- Confirm fold stability across extended seed range.
+- Submit best raw single seed (seed44) + 6-seed soft-vote.
+
+**Path C (Conservative Holdout):**
+- If Day 1 public scores are flat or regress:
+  - Run robust reproducibility check: rerun seed 44 three times, verify < 0.002 variance.
+  - If reproducible, keep seed44 as frozen anchor.
+  - Do not add new experimental variants; save budget for Day 4+.
+
+
+### Day 3: Localized Single-Factor Tuning (If Path A/B, skip if Path C)
+
+**Execute only if Day 1-2 public momentum is positive (public score > 0.765).**
+
+Tasks (one factor per run, keep all else fixed):
+1. Test learning_rate in [1.5e-5, 1.75e-5, 2.25e-5, 2.5e-5], best seed + ES.
+2. Test max_len in [96, 112, 128, 144, 160], best config from LR.
+
+Generate 1-2 new candidates. Submit best.
+
+### Day 4: Freeze Candidate Pool
 
 Tasks:
-1. Run same config with seed 43 and seed 44.
-2. Compare OOF performance and fold variance across seeds.
-3. Build a seed ensemble candidate (soft vote across seed-level predictions).
-
-Expected outputs:
-- candidate_kf5_seed43_r04.csv
-- candidate_kf5_seed44_r04.csv
-- candidate_seed_ensemble_r04.csv
+1. Stop new experimentation.
+2. Lock best 3:
+   - Anchor: best single-seed (either raw or ES).
+   - Ensemble: best multi-seed soft-vote.
+   - Tuning: best single-factor variant (if >0.003 improvement).
+3. Reproduce each locked candidate once to confirm stability.
 
 Submission plan:
-1. Safe: best single-seed K-fold candidate.
-2. Upside: seed ensemble candidate.
+1. Anchor + ensemble, or
+2. Anchor + best tuning variant.
 
-### Day 3: Local Neighborhood Around R04
-
-Tasks (small controlled search only):
-1. Keep all fixed, change only learning rate around [1.5e-5, 2.5e-5].
-2. Keep all fixed, compare max_len 128 vs 160.
-3. Keep all fixed, compare epochs 2.5 vs 3.0.
-
-Design rule:
-- One-factor-at-a-time. No multi-factor random search.
-
-Submission plan:
-1. Safe: best Day 1/2 robust anchor.
-2. Upside: best single-factor improved candidate.
-
-### Day 4: Diversity Candidate Day
+### Day 5-7: Conservative Finish
 
 Tasks:
-1. Build one deliberately different candidate (for example R03-like higher LR but still K-fold).
-2. Compute disagreement ratio against safe anchor predictions.
-3. Keep upside only if disagreement is meaningful and OOF drop is controlled.
-
-Acceptance rule for upside:
-- OOF drop <= 0.01 vs safe anchor.
-- Prediction disagreement high enough to justify exploration.
-
-### Day 5: Hard-Case Review Day
-
-Tasks:
-1. Use OOF file to inspect errors on negation/contrast style samples.
-2. Validate whether candidate improvements come from hard-case wins or random fluctuation.
-3. Remove candidates that only improve easy samples.
-
-Output:
-- A short note in report describing which error buckets changed.
-
-### Day 6: Lock Final Candidate Pool
-
-Tasks:
-1. Freeze top 3 candidates:
-   - Safe anchor
-   - Best seed ensemble
-   - Best diversity candidate
-2. Reproduce each candidate once to confirm reproducibility.
-3. Ensure all files are named clearly and stored under submission_candidates.
-
-Submission plan:
-1. Safe first.
-2. Best alternate second.
-
-### Day 7: Final Submission Governance
-
-Tasks:
-1. Do not open new research direction.
-2. Submit only from frozen pool.
-3. Use remaining slots for the best two candidates based on cumulative evidence.
-
-Decision priority:
-1. Reproducibility
-2. OOF robustness
-3. Public score history
-4. Diversity as tie-breaker
+1. No new experiments.
+2. Submit locked candidates only.
+3. Day 5: Anchor + Ensemble.
+4. Day 6: Anchor + best alternate (if public hasn't regressed).
+5. Day 7: Use final 2 slots on best historical pairing based on cumulative public scores.
 
 ## 7) Candidate Naming Convention
 
