@@ -2,6 +2,8 @@
 
 Update note (same day): Day 1 submission quota has been used. Plan below is revised to start from Day 2 with corrected ensemble pipeline and score-threshold decision gates.
 
+Update note (2026-04-26): `candidate_kf5_seed42_r04_fix.csv` scored 0.74710 on public LB, which is below both `candidate_01_R04` (0.75647) and `candidate_kf5_seed45_r04` (0.75316). The K-fold seed42 safe-track is therefore downgraded from anchor status.
+
 ## 1) Current Situation Snapshot
 
 - Competition remaining time: 7 days.
@@ -12,6 +14,7 @@ Update note (same day): Day 1 submission quota has been used. Plan below is revi
   - Sparse models (TF-IDF + linear) have plateaued around high 0.68 CV.
   - RoBERTa is the winning family in local experiments.
   - Previous RoBERTa strategy mostly relied on a single 80/20 split, which is high-variance on small training size.
+  - Day2 corrected seed42 K-fold candidate (`candidate_kf5_seed42_r04_fix.csv`) scored 0.74710 and underperformed anchor.
 
 ## 2) Core Diagnosis (What Was Missing)
 
@@ -32,6 +35,7 @@ Train/test distribution is not identical; therefore, relying on one split or one
 - Primary goal: maximize final private score, not public short-term fluctuation.
 - Operational goal: always keep one safe candidate and one upside candidate per day.
 - Process goal: all model decisions must be based on K-fold OOF evidence and diversity evidence.
+- Control goal: prioritize public-LB-proven anchor candidates and stop extending tracks that repeatedly lose to anchor.
 
 ## 4) Non-Negotiable Rules
 
@@ -119,14 +123,16 @@ Output targets:
 - reports/test_prob_seed44_r04.csv
 - submission_candidates/candidate_kf5_seed4244_softvote_r04_fix.csv
 
-If submission quota is available, submit:
-1. Safe: best single seed among reproduced runs.
-2. Upside: corrected soft-vote candidate.
+Executed Day2 result:
+1. Submitted safe candidate: `candidate_kf5_seed42_r04_fix.csv`
+2. Public score: 0.74710 (failed against anchor 0.75647 by -0.00937)
+3. Decision: seed42 K-fold path is not eligible as safe candidate.
 
 Decision rule (required after Day 2 public feedback):
 - If `soft-vote >= safe + 0.0010`: treat soft-vote as new primary upside path, expand to 3-seed/5-seed ensemble.
 - If `|soft-vote - safe| < 0.0010`: keep both candidates in pool; do not conclude superiority yet.
 - If `soft-vote <= safe - 0.0020`: pause ensemble expansion and return to single-model robust variants.
+- If a new track loses to anchor by more than `0.0040` for 2 validations, stop that track and reallocate quota to orthogonal candidates.
 
 ### Day 3: Add Diversity Carefully
 
@@ -136,8 +142,8 @@ Tasks:
 3. Compare against best single-seed submission.
 
 Submission plan (if quota available):
-1. Safe: best single-seed.
-2. Upside: **must be selected by Day 2 threshold rule**, not pre-locked.
+1. Safe: `candidate_01_R04.csv` (current best public anchor).
+2. Upside: **must be selected by threshold rule and should be orthogonal to failed seed42 path**.
 
 
 ### Day 4: Localized Single-Factor Tuning
@@ -230,7 +236,7 @@ Stop searching and lock pool if any condition is true:
 
 ## 11) Immediate Next 3 Actions
 
-1. Run seed 42 and seed 44 with `roberta_kfold_ensemble_v2.py` and `--test-prob-output`.
-2. Generate corrected soft-vote from test probability files only.
-3. Record integrity checks (row_id alignment, NaN=0, label distribution) before next submission.
-4. After Day 2 result returns, choose Day 2 second-file architecture by threshold gate (no manual intuition override).
+1. Keep `candidate_01_R04.csv` as safe anchor until a candidate beats it on public LB.
+2. Prioritize one orthogonal upside candidate (not seed42-like K-fold single-seed) for next quota.
+3. Record integrity checks and delta-to-anchor for every new submission.
+4. Enforce threshold gate; do not extend tracks that violate stop-loss rule.
