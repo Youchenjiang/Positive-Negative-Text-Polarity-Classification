@@ -134,49 +134,60 @@ Decision rule (required after Day 2 public feedback):
 - If `soft-vote <= safe - 0.0020`: pause ensemble expansion and return to single-model robust variants.
 - If a new track loses to anchor by more than `0.0040` for 2 validations, stop that track and reallocate quota to orthogonal candidates.
 
-### Day 3: Add Diversity Carefully
+### Day 3: Evidence Consolidation + Orthogonal Branch Setup
+
+Known Day2+ outcomes:
+1. `candidate_kf5_seed42_r04_fix.csv` = 0.74710
+2. `candidate_kf5_seed4244_softvote_r04_fix.csv` = 0.75179
+3. Current anchor remains `candidate_01_R04.csv` = 0.75647
+
+Interpretation:
+- Corrected soft-vote is valid (beats seed42-fix by +0.00469), but still below anchor by -0.00468.
+- Continue using R04 as safe anchor.
+- Do not spend Day3 quota on additional seed-only variants unless they are part of a new orthogonal architecture test.
+
+Day3 tasks:
+1. Finalize one orthogonal branch: cross-backbone (`RoBERTa + DeBERTa`) or pseudo-label branch (choose one).
+2. Generate 1 candidate from that branch with strict integrity checks.
+3. Preserve submission diversity: one safe + one orthogonal upside.
+
+Day3 submission plan:
+1. Safe: `candidate_01_R04.csv`.
+2. Upside: first orthogonal candidate (not seed-only K-fold variant).
+
+### Day 4: Orthogonal Branch Expansion (Single Variable Blocks)
+
+Execute only within the chosen orthogonal branch from Day3.
 
 Tasks:
-1. Add seed 43 test-prob output.
-2. Build corrected 3-seed soft-vote (42, 43, 44).
-3. Compare against best single-seed submission.
+1. Run 2 tightly scoped variants (one factor per run).
+2. Record public deltas vs anchor and vs previous orthogonal submission.
+3. Keep submission pair as safe + best orthogonal.
 
-Submission plan (if quota available):
-1. Safe: `candidate_01_R04.csv` (current best public anchor).
-2. Upside: **must be selected by threshold rule and should be orthogonal to failed seed42 path**.
+Day4 stop rule:
+- If orthogonal branch loses to anchor by >0.004 for 2 consecutive submissions, pause that branch.
 
-
-### Day 4: Localized Single-Factor Tuning
-
-Execute only if corrected ensemble is stable (not random-like and no integrity errors).
-
-Tasks (one factor per run, keep all else fixed):
-1. Test learning_rate in [1.5e-5, 1.75e-5, 2.25e-5, 2.5e-5], best seed + ES.
-2. Test max_len in [96, 112, 128, 144, 160], best config from LR.
-
-Generate 1-2 new candidates. Submit best.
-
-### Day 5: Freeze Candidate Pool
+### Day 5: Branch Selection and Pool Lock
 
 Tasks:
-1. Stop new experimentation.
-2. Lock best 3:
-   - Anchor: best single-seed (either raw or ES).
-   - Ensemble: best multi-seed soft-vote.
-   - Tuning: best single-factor variant (if >0.003 improvement).
-3. Reproduce each locked candidate once to confirm stability.
+1. Compare all branches by public evidence:
+   - Anchor single model
+   - Corrected soft-vote line
+   - Orthogonal branch line
+2. Lock top-3 final-candidate pool by observed public robustness.
+3. Reproduce each locked candidate once to ensure file integrity and deterministic pipeline behavior.
 
 Submission plan:
-1. Anchor + ensemble, or
-2. Anchor + best tuning variant.
+1. Safe anchor + best non-anchor candidate.
+2. No exploratory submission if it does not add new information.
 
-### Day 6-7: Conservative Finish
+### Day 6-7: Conservative Finalization
 
 Tasks:
-1. No new experiments.
-2. Submit locked candidates only.
-3. Day 6: Anchor + Ensemble.
-4. Day 7: Anchor + best alternate (if public hasn't regressed).
+1. No new architecture families.
+2. Use only locked pool candidates.
+3. Day 6: safe anchor + strongest alternate by latest evidence.
+4. Day 7: safe anchor + final hedge candidate (highest diversity with bounded downside).
 
 ## 7) Candidate Naming Convention
 
@@ -236,7 +247,7 @@ Stop searching and lock pool if any condition is true:
 
 ## 11) Immediate Next 3 Actions
 
-1. Keep `candidate_01_R04.csv` as safe anchor until a candidate beats it on public LB.
-2. Prioritize one orthogonal upside candidate (not seed42-like K-fold single-seed) for next quota.
-3. Record integrity checks and delta-to-anchor for every new submission.
-4. Enforce threshold gate; do not extend tracks that violate stop-loss rule.
+1. Keep `candidate_01_R04.csv` as safe anchor until public evidence overturns it.
+2. Select and execute exactly one orthogonal branch for Day3 second submission.
+3. Track `delta_to_anchor` and apply stop-loss (`>0.004` loss for 2 submissions) strictly.
+4. Avoid additional seed-only submissions until orthogonal branch evidence is collected.
