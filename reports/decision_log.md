@@ -1,0 +1,116 @@
+# Decision Log
+
+## Purpose
+
+This file is the long-term decision memory for the competition workflow.
+It stores hypotheses, leaderboard evidence, and resulting decisions so that we do not repeat invalidated paths.
+
+Primary source references used in this consolidation:
+- `cursor_automated_commit_message_generat.md`
+- `chat.json`
+- `reports/day1_leaderboard_analysis_2026-04-25.md`
+- `reports/day2_seed_comparison_2026-04-25.md`
+- `reports/day1_kfold_ensemble_analysis.md`
+- `reports/leaderboard_gap_recovery_plan_2026-04-25.md`
+
+---
+
+## Pre-Day1 Reasoning (Before First K-fold Day Submissions)
+
+### Initial model-family conclusion
+- RoBERTa family outperformed sparse baselines and embedding-only baselines in local family benchmark.
+- Decision at that time: keep `RoBERTa-base` as primary line, then optimize via focused experiments.
+
+### Submission governance conclusion
+- Local CV/OOF is not enough for this competition.
+- Daily 2 submissions must be managed as:
+  - `safe`: lowest regret candidate
+  - `upside`: high information-gain candidate
+
+### Key assumptions formed before Day1
+1. Multi-seed K-fold candidates should reduce variance versus single split.
+2. Soft-vote ensemble should be stronger than a single seed if probability aggregation is implemented correctly.
+3. Public LB is noisy (33% of test), so trend matters more than one isolated score.
+
+---
+
+## Day1 Evidence and Decisions
+
+### Observed submissions
+- `candidate_kf5_seed45_r04.csv`: public `0.75316`
+- `candidate_kf5_seed42454445_softvote_r04.csv`: public `0.50247` (catastrophic)
+
+### What was learned
+1. The old soft-vote result was invalid due to implementation error (OOF/test join mismatch), not model logic.
+2. Seed45 K-fold result did not beat anchor `candidate_01_R04.csv` (`0.75647`).
+3. High OOF alone cannot be trusted as a public-LB proxy in this dataset.
+
+### Day1 decisions
+- Mark old soft-vote file as historical invalid artifact.
+- Fix pipeline to ensemble test probabilities only (`prob_0`, `prob_1`) with strict row alignment.
+
+---
+
+## Day2 Evidence and Decisions
+
+### Observed submissions
+- `candidate_kf5_seed42_r04_fix.csv`: public `0.74710`
+- `candidate_kf5_seed4244_softvote_r04_fix.csv`: public `0.75179`
+
+### Comparative deltas (vs current anchor)
+- Anchor: `candidate_01_R04.csv` = `0.75647`
+- Seed42-fix delta: `-0.00937`
+- Corrected soft-vote (42+44) delta: `-0.00468`
+
+### What was learned
+1. Corrected soft-vote is valid and better than corrected single-seed42 (+0.00469).
+2. Corrected soft-vote still does not beat anchor.
+3. Repeating seed-only variants is low information gain under limited submission budget.
+
+### Day2 decisions
+- Keep `candidate_01_R04.csv` as safe anchor.
+- Treat corrected soft-vote as a secondary/hedge candidate, not the primary anchor.
+- Move Day3+ to orthogonal branch testing, not more seed-only submissions.
+
+---
+
+## Active Decision Rules (Current)
+
+1. Safe anchor remains `candidate_01_R04.csv` until a candidate beats it on public LB.
+2. If a new track loses to anchor by more than `0.0040` for 2 validations, stop that track.
+3. Do not submit two near-identical candidates on the same day.
+4. Prioritize orthogonal information gain for upside slots.
+
+---
+
+## Invalidated / De-prioritized Paths
+
+- Invalidated artifact:
+  - `candidate_kf5_seed42454445_softvote_r04.csv` (broken old ensemble path)
+- De-prioritized (for now):
+  - Additional seed-only K-fold single-model variants as immediate upside
+  - Broad sparse-model re-exploration without a new hypothesis
+
+---
+
+## Current Candidate Positioning
+
+- Safe:
+  - `candidate_01_R04.csv` (`0.75647`)
+- Secondary hedge:
+  - `candidate_kf5_seed4244_softvote_r04_fix.csv` (`0.75179`)
+- Not recommended as safe:
+  - `candidate_kf5_seed42_r04_fix.csv` (`0.74710`)
+
+---
+
+## Next Update Protocol
+
+For each new leaderboard submission, append:
+- date
+- file
+- role (`safe`/`upside`)
+- public score
+- delta vs current anchor
+- decision (`keep`/`downgrade`/`stop track`)
+- next action
