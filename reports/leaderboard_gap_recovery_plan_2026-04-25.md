@@ -1,6 +1,6 @@
 # Leaderboard Gap Recovery Plan (2026-04-25)
 
-Update note (same day): Day 1 submission quota has been used. Plan below is revised to start from Day 2 with corrected ensemble pipeline.
+Update note (same day): Day 1 submission quota has been used. Plan below is revised to start from Day 2 with corrected ensemble pipeline and score-threshold decision gates.
 
 ## 1) Current Situation Snapshot
 
@@ -96,6 +96,10 @@ Observed outcomes:
 2. `candidate_kf5_seed42454445_softvote_r04.csv` public = 0.50247.
 3. Root issue confirmed: old ensemble path incorrectly merged test row_id with train OOF probabilities.
 
+Historical incident label:
+- `candidate_kf5_seed42454445_softvote_r04.csv` is an **invalid historical artifact**.
+- It must never be used as evidence against soft-vote strategy quality.
+
 Action taken:
 1. Ensemble script corrected to require test probability files (`prob_0`, `prob_1`).
 2. K-fold v2 script now supports `--test-prob-output` for valid test-time ensembling.
@@ -119,6 +123,11 @@ If submission quota is available, submit:
 1. Safe: best single seed among reproduced runs.
 2. Upside: corrected soft-vote candidate.
 
+Decision rule (required after Day 2 public feedback):
+- If `soft-vote >= safe + 0.0010`: treat soft-vote as new primary upside path, expand to 3-seed/5-seed ensemble.
+- If `|soft-vote - safe| < 0.0010`: keep both candidates in pool; do not conclude superiority yet.
+- If `soft-vote <= safe - 0.0020`: pause ensemble expansion and return to single-model robust variants.
+
 ### Day 3: Add Diversity Carefully
 
 Tasks:
@@ -128,7 +137,7 @@ Tasks:
 
 Submission plan (if quota available):
 1. Safe: best single-seed.
-2. Upside: corrected 3-seed soft-vote.
+2. Upside: **must be selected by Day 2 threshold rule**, not pre-locked.
 
 
 ### Day 4: Localized Single-Factor Tuning
@@ -193,6 +202,10 @@ What changed vs yesterday:
 Decision for tomorrow:
 ```
 
+Additional required fields:
+- `safe_vs_upside_delta` (public score difference)
+- `trigger_rule_applied` (improve / tie-band / regress)
+
 ## 9) Risk Controls
 
 1. Overfitting public leaderboard:
@@ -220,3 +233,4 @@ Stop searching and lock pool if any condition is true:
 1. Run seed 42 and seed 44 with `roberta_kfold_ensemble_v2.py` and `--test-prob-output`.
 2. Generate corrected soft-vote from test probability files only.
 3. Record integrity checks (row_id alignment, NaN=0, label distribution) before next submission.
+4. After Day 2 result returns, choose Day 2 second-file architecture by threshold gate (no manual intuition override).
