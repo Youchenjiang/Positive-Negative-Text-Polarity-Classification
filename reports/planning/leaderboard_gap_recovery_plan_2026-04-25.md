@@ -50,12 +50,12 @@ Train/test distribution is not identical; therefore, relying on one split or one
 ## 5) Execution Pipeline (Technical Standard)
 
 Main script for robust candidate generation:
-- scripts/roberta_kfold_ensemble_v2.py
+- scripts/train/roberta_kfold_ensemble_v2.py
 
 Recommended baseline command (R04-like profile + K-fold):
 
 ```bash
-python scripts/roberta_kfold_ensemble_v2.py \
+python scripts/train/roberta_kfold_ensemble_v2.py \
   --model-name roberta-base \
   --n-splits 5 \
   --seed 42 \
@@ -68,9 +68,9 @@ python scripts/roberta_kfold_ensemble_v2.py \
   --warmup-steps 150 \
   --label-smoothing 0.0 \
   --submission-output submission_candidates/candidate_kf5_seed42_r04.csv \
-  --test-prob-output reports/test_prob_seed42_r04.csv \
-  --oof-output reports/roberta_kfold_oof_seed42_r04.csv \
-  --report-output reports/roberta_kfold_report_seed42_r04.md
+  --test-prob-output reports/artifacts/test_prob_seed42_r04.csv \
+  --oof-output reports/artifacts/roberta_kfold_oof_seed42_r04.csv \
+  --report-output reports/experiments/roberta_kfold_report_seed42_r04.md
 ```
 
 Recommended multi-seed command variants:
@@ -80,8 +80,8 @@ Recommended multi-seed command variants:
 Correct soft-vote command (must use test probability files, not OOF):
 
 ```bash
-python scripts/generate_softvote_ensemble.py \
-  --inputs reports/test_prob_seed42_r04.csv reports/test_prob_seed43_r04.csv reports/test_prob_seed44_r04.csv \
+python scripts/ensemble/generate_softvote_ensemble.py \
+  --inputs reports/artifacts/test_prob_seed42_r04.csv reports/artifacts/test_prob_seed43_r04.csv reports/artifacts/test_prob_seed44_r04.csv \
   --output submission_candidates/candidate_kf5_seed424344_softvote_r04.csv
 ```
 
@@ -119,8 +119,8 @@ Primary tasks:
    - per-file row_id fully aligned, no NaN in probs
 
 Output targets:
-- reports/test_prob_seed42_r04.csv
-- reports/test_prob_seed44_r04.csv
+- reports/artifacts/test_prob_seed42_r04.csv
+- reports/artifacts/test_prob_seed44_r04.csv
 - submission_candidates/candidate_kf5_seed4244_softvote_r04_fix.csv
 
 Executed Day2 result:

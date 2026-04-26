@@ -8,9 +8,9 @@ It stores hypotheses, leaderboard evidence, and resulting decisions so that we d
 Primary source references used in this consolidation:
 - `cursor_automated_commit_message_generat.md`
 - `chat.json`
-- `reports/day1_leaderboard_analysis_2026-04-25.md`
-- `reports/day2_seed_comparison_2026-04-25.md`
-- `reports/day1_kfold_ensemble_analysis.md`
+- `reports/experiments/day1_leaderboard_analysis_2026-04-25.md`
+- `reports/experiments/day2_seed_comparison_2026-04-25.md`
+- `reports/experiments/day1_kfold_ensemble_analysis.md`
 - `reports/planning/leaderboard_gap_recovery_plan_2026-04-25.md`
 
 ---
@@ -124,14 +124,14 @@ Primary source references used in this consolidation:
 
 ### Engineering notes
 1. `microsoft/deberta-v3-base` training collapsed in current environment (`OOF ~ 0.5000`) and is marked as unstable for current run.
-2. Added an explicit `--fp16` flag to `scripts/roberta_kfold_ensemble_v2.py` so mixed precision is opt-in instead of always enabled.
+2. Added an explicit `--fp16` flag to `scripts/train/roberta_kfold_ensemble_v2.py` so mixed precision is opt-in instead of always enabled.
 3. Switched Day3 orthogonal branch to `microsoft/deberta-base`, which produced stable 5-fold output (`OOF accuracy=0.8160`, `OOF f1=0.8180`).
 
 ### Day3 upside candidate artifact
 - `submission_candidates/candidate_day3_roberta_seed42_plus_deberta_base_seed42_softvote.csv`
 - Built from:
-  - `reports/test_prob_seed42_r04_fix.csv`
-  - `reports/test_prob_deberta_base_seed42.csv`
+  - `reports/artifacts/test_prob_seed42_r04_fix.csv`
+  - `reports/artifacts/test_prob_deberta_base_seed42.csv`
 
 ### Orthogonality signal (prediction disagreement)
 - RoBERTa seed42 vs DeBERTa-base seed42: `9.11%`

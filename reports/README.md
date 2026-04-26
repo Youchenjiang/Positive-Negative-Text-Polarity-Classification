@@ -1,16 +1,17 @@
 # Reports Directory Guide
 
-Use this folder layout to keep reporting artifacts easy to navigate.
+Use this layout to keep strategy documents separate from generated outputs.
 
 ## Structure
 
-- `planning/`: strategy, roadmap, and decision memory documents.
-- `*.md` in `reports/` root: experiment/result reports.
-- `*.csv` in `reports/` root: metrics, OOF, and probability artifacts.
+- `planning/`: long-lived strategy, roadmap, and decision memory documents.
+- `experiments/`: markdown reports produced by experiments and evaluations.
+- `artifacts/`: CSV artifacts such as OOF, probabilities, and result tables.
 - `.tmp/`: temporary/intermediate outputs.
 
 ## Conventions
 
-- Name experiment reports with model/scope/date or seed suffixes.
-- Keep planning documents under `planning/` only.
-- Avoid mixing generated metric files into `planning/`.
+- Write planning files only under `planning/`.
+- Write generated markdown outputs under `experiments/`.
+- Write generated CSV outputs under `artifacts/`.
+- Keep script defaults aligned with this directory structure.
