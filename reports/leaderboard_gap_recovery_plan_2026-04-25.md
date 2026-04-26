@@ -163,6 +163,10 @@ Day3 submission plan:
 Day3 outcome and rule update:
 - Outcome: orthogonal candidate improved upside quality but did not beat anchor.
 - Rule trigger: "improve upside but not anchor-overwrite" => keep branch alive and run one controlled weighted-ensemble follow-up.
+- Final Day3 execution note:
+  - `candidate_day3_roberta_seed42_plus_deberta_base_seed42_softvote.csv` = `0.75399`
+  - `candidate_day3_roberta70_deberta30_softvote.csv` = `0.75399`
+  - Day3 quota fully used (2/2); remaining variants must move to Day4 queue.
 
 ### Day 4: Orthogonal Branch Expansion (Single Variable Blocks)
 
@@ -181,6 +185,10 @@ Day4 stop rule:
 Prepared files (generated):
 - `submission_candidates/candidate_day3_roberta70_deberta30_softvote.csv`
 - `submission_candidates/candidate_day3_roberta80_deberta20_softvote.csv`
+
+Day4 queue priority:
+1. Safe: `candidate_01_R04.csv` (anchor preservation).
+2. Upside: `submission_candidates/candidate_day3_roberta80_deberta20_softvote.csv`.
 
 ### Day 5: Branch Selection and Pool Lock
 

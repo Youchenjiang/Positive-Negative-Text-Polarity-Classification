@@ -168,6 +168,23 @@ Primary source references used in this consolidation:
 
 ---
 
+## Day3 Final Update (Quota Fully Used)
+
+### Day3 executed submissions (2/2 used)
+1. `candidate_day3_roberta_seed42_plus_deberta_base_seed42_softvote.csv`: public `0.75399`
+2. `candidate_day3_roberta70_deberta30_softvote.csv`: public `0.75399`
+
+### Interpretation
+1. Weighted `0.7/0.3` is a different file (different hash and row-level predictions) but produced the same Day3 public score under the 33% split.
+2. Cross-backbone branch remains valid as an upside/hedge line, but still trails anchor `candidate_01_R04.csv` (`0.75647`) by `-0.00248`.
+3. Day3 submission quota is exhausted; no additional Day3 uploads should be attempted.
+
+### Day4 pre-queued action
+- Submit `submission_candidates/candidate_day3_roberta80_deberta20_softvote.csv` as first upside probe.
+- Keep safe slot on `candidate_01_R04.csv` unless new evidence overturns anchor.
+
+---
+
 ## Next Update Protocol
 
 For each new leaderboard submission, append:
