@@ -115,6 +115,31 @@ Primary source references used in this consolidation:
 
 ---
 
+## Day3 Orthogonal Candidate Build (In Progress)
+
+### Build objective
+- Create one cross-backbone upside candidate via soft-vote:
+  - RoBERTa probability branch
+  - DeBERTa probability branch
+
+### Engineering notes
+1. `microsoft/deberta-v3-base` training collapsed in current environment (`OOF ~ 0.5000`) and is marked as unstable for current run.
+2. Added an explicit `--fp16` flag to `scripts/roberta_kfold_ensemble_v2.py` so mixed precision is opt-in instead of always enabled.
+3. Switched Day3 orthogonal branch to `microsoft/deberta-base`, which produced stable 5-fold output (`OOF accuracy=0.8160`, `OOF f1=0.8180`).
+
+### Day3 upside candidate artifact
+- `submission_candidates/candidate_day3_roberta_seed42_plus_deberta_base_seed42_softvote.csv`
+- Built from:
+  - `reports/test_prob_seed42_r04_fix.csv`
+  - `reports/test_prob_deberta_base_seed42.csv`
+
+### Orthogonality signal (prediction disagreement)
+- RoBERTa seed42 vs DeBERTa-base seed42: `9.11%`
+- RoBERTa seed42 vs cross-backbone soft-vote: `4.79%`
+- DeBERTa-base seed42 vs cross-backbone soft-vote: `4.32%`
+
+---
+
 ## Next Update Protocol
 
 For each new leaderboard submission, append:

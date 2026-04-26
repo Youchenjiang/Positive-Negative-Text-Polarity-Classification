@@ -53,6 +53,7 @@ def main() -> None:
     parser.add_argument("--weight-decay", type=float, default=0.01)
     parser.add_argument("--warmup-steps", type=int, default=150)
     parser.add_argument("--label-smoothing", type=float, default=0.0)
+    parser.add_argument("--fp16", action="store_true", help="Enable fp16 mixed precision training.")
     parser.add_argument("--submission-output", default="submission_candidates/candidate_roberta_kfold_softvote.csv")
     parser.add_argument("--test-prob-output", default="")
     parser.add_argument("--oof-output", default="reports/roberta_kfold_oof.csv")
@@ -112,7 +113,7 @@ def main() -> None:
             dataloader_num_workers=0,
             report_to="none",
             disable_tqdm=True,
-            fp16=torch.cuda.is_available(),
+            fp16=args.fp16 and torch.cuda.is_available(),
         )
 
         trainer = Trainer(model=model, args=targs, train_dataset=train_ds)
