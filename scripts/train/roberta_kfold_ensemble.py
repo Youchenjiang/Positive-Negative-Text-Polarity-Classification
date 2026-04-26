@@ -5,8 +5,9 @@ from __future__ import annotations
 
 import argparse
 import random
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Sequence
+from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
@@ -38,6 +39,78 @@ class TextDataset(torch.utils.data.Dataset):
         return item
 
 
+@dataclass
+class FoldArtifacts:
+    valid_prob: np.ndarray
+    test_prob: np.ndarray
+
+
+def run_fold(
+    model_name: str,
+    train_texts: List[str],
+    train_labels: np.ndarray,
+    valid_texts: List[str],
+    max_len: int,
+    learning_rate: float,
+    epochs: float,
+    batch_size: int,
+    grad_accum: int,
+    weight_decay: float,
+    warmup_steps: int,
+    label_smoothing: float,
+    seed: int,
+    output_dir: Path,
+) -> FoldArtifacts:
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=2)
+
+    tr_enc = tokenizer(train_texts, truncation=True, padding=True, max_length=max_len, return_tensors="pt")
+    va_enc = tokenizer(valid_texts, truncation=True, padding=True, max_length=max_len, return_tensors="pt")
+    train_ds = TextDataset(tr_enc, train_labels.tolist())
+    valid_ds = TextDataset(va_enc, None)
+
+    args = TrainingArguments(
+        output_dir=str(output_dir),
+        do_train=True,
+        do_eval=False,
+        save_strategy="no",
+        logging_strategy="epoch",
+        learning_rate=learning_rate,
+        per_device_train_batch_size=batch_size,
+        per_device_eval_batch_size=32,
+        gradient_accumulation_steps=grad_accum,
+        num_train_epochs=epochs,
+        weight_decay=weight_decay,
+        warmup_steps=warmup_steps,
+        label_smoothing_factor=label_smoothing,
+        seed=seed,
+        report_to="none",
+        disable_tqdm=True,
+        dataloader_num_workers=0,
+        fp16=torch.cuda.is_available(),
+    )
+
+    trainer = Trainer(model=model, args=args, train_dataset=train_ds)
+    trainer.train()
+
+    valid_pred = trainer.predict(valid_ds)
+    valid_prob = torch.softmax(torch.tensor(valid_pred.predictions), dim=1).numpy()
+
+    return FoldArtifacts(valid_prob=valid_prob, test_prob=np.empty((0, 2), dtype=np.float32))
+
+
+def predict_test(
+    trainer: Trainer,
+    tokenizer: AutoTokenizer,
+    test_texts: List[str],
+    max_len: int,
+) -> np.ndarray:
+    te_enc = tokenizer(test_texts, truncation=True, padding=True, max_length=max_len, return_tensors="pt")
+    test_ds = TextDataset(te_enc, None)
+    pred = trainer.predict(test_ds)
+    return torch.softmax(torch.tensor(pred.predictions), dim=1).numpy()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="RoBERTa K-fold soft-vote submission generator")
     parser.add_argument("--train-path", default="dataset/train_2022.csv")
@@ -53,11 +126,9 @@ def main() -> None:
     parser.add_argument("--weight-decay", type=float, default=0.01)
     parser.add_argument("--warmup-steps", type=int, default=150)
     parser.add_argument("--label-smoothing", type=float, default=0.0)
-    parser.add_argument("--fp16", action="store_true", help="Enable fp16 mixed precision training.")
     parser.add_argument("--submission-output", default="submission_candidates/candidate_roberta_kfold_softvote.csv")
-    parser.add_argument("--test-prob-output", default="")
-    parser.add_argument("--oof-output", default="reports/roberta_kfold_oof.csv")
-    parser.add_argument("--report-output", default="reports/roberta_kfold_report.md")
+    parser.add_argument("--oof-output", default="reports/artifacts/roberta_kfold_oof.csv")
+    parser.add_argument("--report-output", default="reports/experiments/roberta_kfold_report.md")
     parser.add_argument("--tmp-dir", default="reports/.tmp/roberta_kfold")
     args = parser.parse_args()
 
@@ -105,7 +176,7 @@ def main() -> None:
             per_device_train_batch_size=args.batch_size,
             per_device_eval_batch_size=32,
             gradient_accumulation_steps=args.grad_accum,
-            num_train_epochs=int(args.epochs),
+            num_train_epochs=args.epochs,
             weight_decay=args.weight_decay,
             warmup_steps=args.warmup_steps,
             label_smoothing_factor=args.label_smoothing,
@@ -113,7 +184,7 @@ def main() -> None:
             dataloader_num_workers=0,
             report_to="none",
             disable_tqdm=True,
-            fp16=args.fp16 and torch.cuda.is_available(),
+            fp16=torch.cuda.is_available(),
         )
 
         trainer = Trainer(model=model, args=targs, train_dataset=train_ds)
@@ -142,17 +213,6 @@ def main() -> None:
 
     Path(args.submission_output).parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame({"row_id": test_df["row_id"].astype(int), "LABEL": test_pred}).to_csv(args.submission_output, index=False)
-
-    if args.test_prob_output:
-        Path(args.test_prob_output).parent.mkdir(parents=True, exist_ok=True)
-        pd.DataFrame(
-            {
-                "row_id": test_df["row_id"].astype(int),
-                "prob_0": test_prob[:, 0],
-                "prob_1": test_prob[:, 1],
-                "LABEL": test_pred,
-            }
-        ).to_csv(args.test_prob_output, index=False)
 
     Path(args.oof_output).parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(
@@ -202,7 +262,6 @@ def main() -> None:
             "## Outputs",
             "",
             f"- submission: {args.submission_output}",
-            f"- test prob csv: {args.test_prob_output if args.test_prob_output else '(not saved)'}",
             f"- oof csv: {args.oof_output}",
         ]
     )
