@@ -104,6 +104,17 @@ Primary source references used in this consolidation:
 
 ---
 
+## Day3 Kickoff Clarification (Recorded)
+
+1. `candidate_01_R04.csv` is the **anchor baseline**, not the Day3 upside target file.
+2. Day3 submission design:
+   - Safe slot can reuse anchor for stability.
+   - Upside slot must be a **new orthogonal candidate** with different error structure.
+3. Corrected soft-vote has been validated as a real method (not broken), but still trails anchor in current public evidence.
+4. Therefore, Day3 objective is not "retry seed variants"; it is "collect route-level evidence from one orthogonal branch."
+
+---
+
 ## Next Update Protocol
 
 For each new leaderboard submission, append:
