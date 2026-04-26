@@ -140,11 +140,16 @@ Known Day2+ outcomes:
 1. `candidate_kf5_seed42_r04_fix.csv` = 0.74710
 2. `candidate_kf5_seed4244_softvote_r04_fix.csv` = 0.75179
 3. Current anchor remains `candidate_01_R04.csv` = 0.75647
+4. Day3 cross-backbone upside `candidate_day3_roberta_seed42_plus_deberta_base_seed42_softvote.csv` = 0.75399
 
 Interpretation:
 - Corrected soft-vote is valid (beats seed42-fix by +0.00469), but still below anchor by -0.00468.
 - Continue using R04 as safe anchor.
 - Do not spend Day3 quota on additional seed-only variants unless they are part of a new orthogonal architecture test.
+- Cross-backbone equal-weight soft-vote is a valid active branch:
+  - better than previous upside by +0.00220
+  - still below anchor by -0.00248
+  - continue branch with weighted blending/calibration.
 
 Day3 tasks:
 1. Finalize one orthogonal branch: cross-backbone (`RoBERTa + DeBERTa`) or pseudo-label branch (choose one).
@@ -155,17 +160,27 @@ Day3 submission plan:
 1. Safe: `candidate_01_R04.csv`.
 2. Upside: first orthogonal candidate (not seed-only K-fold variant).
 
+Day3 outcome and rule update:
+- Outcome: orthogonal candidate improved upside quality but did not beat anchor.
+- Rule trigger: "improve upside but not anchor-overwrite" => keep branch alive and run one controlled weighted-ensemble follow-up.
+
 ### Day 4: Orthogonal Branch Expansion (Single Variable Blocks)
 
 Execute only within the chosen orthogonal branch from Day3.
 
 Tasks:
-1. Run 2 tightly scoped variants (one factor per run).
+1. Run 2 tightly scoped variants (one factor per run):
+   - Variant A: weighted soft-vote `0.7 * RoBERTa + 0.3 * DeBERTa`
+   - Variant B: weighted soft-vote `0.8 * RoBERTa + 0.2 * DeBERTa`
 2. Record public deltas vs anchor and vs previous orthogonal submission.
 3. Keep submission pair as safe + best orthogonal.
 
 Day4 stop rule:
 - If orthogonal branch loses to anchor by >0.004 for 2 consecutive submissions, pause that branch.
+
+Prepared files (generated):
+- `submission_candidates/candidate_day3_roberta70_deberta30_softvote.csv`
+- `submission_candidates/candidate_day3_roberta80_deberta20_softvote.csv`
 
 ### Day 5: Branch Selection and Pool Lock
 

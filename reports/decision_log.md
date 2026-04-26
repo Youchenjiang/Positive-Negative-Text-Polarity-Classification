@@ -140,6 +140,34 @@ Primary source references used in this consolidation:
 
 ---
 
+## Day3 Public Evidence Update (2026-04-27)
+
+### Observed submission
+- `candidate_day3_roberta_seed42_plus_deberta_base_seed42_softvote.csv`: public `0.75399`
+
+### Comparative deltas
+- vs anchor `candidate_01_R04.csv` (`0.75647`): `-0.00248`
+- vs previous upside `candidate_kf5_seed4244_softvote_r04_fix.csv` (`0.75179`): `+0.00220`
+
+### What was learned
+1. Cross-backbone soft-vote adds useful orthogonal signal and improves over prior RoBERTa-only upside.
+2. Equal-weight averaging still underperforms anchor, so this branch is not yet eligible for safe role.
+3. This branch should be continued with weighting/calibration, not abandoned or replaced by seed-only retries.
+
+### Day3 decision
+- Keep `candidate_01_R04.csv` as safe anchor.
+- Keep cross-backbone line as active upside branch.
+- Day3 next test priority: weighted soft-vote (`RoBERTa:DeBERTa = 0.7:0.3`, then `0.8:0.2` if needed).
+
+### Day3 weighted follow-up artifacts (ready to submit)
+- `submission_candidates/candidate_day3_roberta70_deberta30_softvote.csv`
+- `submission_candidates/candidate_day3_roberta80_deberta20_softvote.csv`
+- Diversity checks vs anchor:
+  - `roberta70_deberta30` vs `candidate_01_R04`: `10.67%` disagreement
+  - `roberta80_deberta20` vs `candidate_01_R04`: `10.25%` disagreement
+
+---
+
 ## Next Update Protocol
 
 For each new leaderboard submission, append:
