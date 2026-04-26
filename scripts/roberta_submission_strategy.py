@@ -256,7 +256,7 @@ def main() -> None:
     parser.add_argument("--model-name", default="roberta-base")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--results-csv", default="reports/roberta_focused_results.csv")
-    parser.add_argument("--report-output", default="reports/submission_strategy_report.md")
+    parser.add_argument("--report-output", default="reports/planning/submission_strategy_report.md")
     parser.add_argument("--candidate-dir", default="submission_candidates")
     parser.add_argument("--tmp-dir", default="reports/.tmp/roberta_focused")
     args = parser.parse_args()

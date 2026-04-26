@@ -11,7 +11,7 @@ Primary source references used in this consolidation:
 - `reports/day1_leaderboard_analysis_2026-04-25.md`
 - `reports/day2_seed_comparison_2026-04-25.md`
 - `reports/day1_kfold_ensemble_analysis.md`
-- `reports/leaderboard_gap_recovery_plan_2026-04-25.md`
+- `reports/planning/leaderboard_gap_recovery_plan_2026-04-25.md`
 
 ---
 
