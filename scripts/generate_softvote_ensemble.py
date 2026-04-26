@@ -24,6 +24,13 @@ def parse_args() -> argparse.Namespace:
         required=True,
         help="Input test probability csv files (each must have row_id, prob_0, prob_1)",
     )
+    parser.add_argument(
+        "--weights",
+        nargs="+",
+        type=float,
+        default=None,
+        help="Optional weights matching --inputs order (default: equal weights).",
+    )
     parser.add_argument("--output", required=True, help="Output submission csv path")
     return parser.parse_args()
 
@@ -48,6 +55,8 @@ def main() -> None:
     input_paths = [Path(p) for p in args.inputs]
     if len(input_paths) < 2:
         raise ValueError("Need at least two input files for ensemble")
+    if args.weights is not None and len(args.weights) != len(input_paths):
+        raise ValueError("If provided, --weights length must match number of --inputs")
 
     prob_frames = []
     for path in input_paths:
@@ -67,7 +76,19 @@ def main() -> None:
             )
         prob_arrays.append(merged[["prob_0", "prob_1"]].to_numpy(dtype=np.float32))
 
-    avg_prob = np.mean(np.stack(prob_arrays, axis=0), axis=0)
+    if args.weights is None:
+        weights = np.ones(len(prob_arrays), dtype=np.float32) / float(len(prob_arrays))
+    else:
+        weights = np.asarray(args.weights, dtype=np.float32)
+        if np.any(weights < 0):
+            raise ValueError("All --weights values must be non-negative")
+        weight_sum = float(np.sum(weights))
+        if weight_sum <= 0:
+            raise ValueError("Sum of --weights must be > 0")
+        weights = weights / weight_sum
+
+    stacked = np.stack(prob_arrays, axis=0)
+    avg_prob = np.tensordot(weights, stacked, axes=(0, 0))
     pred = np.argmax(avg_prob, axis=1).astype(int)
 
     out = pd.DataFrame({"row_id": base["row_id"].to_numpy(), "LABEL": pred})
@@ -77,6 +98,7 @@ def main() -> None:
 
     print(f"Ensemble generated: {out_path}")
     print(f"Rows: {len(out)}")
+    print(f"Weights: {weights.tolist()}")
     class_counts = out["LABEL"].value_counts().sort_index().to_dict()
     print(f"Label counts: {class_counts}")
 
