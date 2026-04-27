@@ -214,13 +214,17 @@ Tasks:
 
 ## 7) Candidate Naming Convention
 
-Use this format to avoid confusion:
+Use this format for **new** files to avoid confusion:
 
-candidate_<type>_kf<n>_seed<seed>_lr<lr>_ep<epochs>_len<maxlen>.csv
+candidate_day<d>_<role>_<family_or_blend>_<recipe>.csv
 
 Example:
-- candidate_safe_kf5_seed42_lr2e-5_ep3.0_len128.csv
-- candidate_upside_kf5_seed43_lr3e-5_ep2.0_len128.csv
+- candidate_day4_safe_roberta_r04_anchor.csv
+- candidate_day4_upside_roberta80_deberta20_softvote.csv
+
+Frozen-file policy:
+- Already submitted Kaggle files are immutable identifiers and must not be renamed.
+- Frozen list is maintained in `submission_candidates/README.md`.
 
 ## 8) Daily Tracking Template (Must Fill)
 

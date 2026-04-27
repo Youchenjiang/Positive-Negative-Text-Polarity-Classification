@@ -195,3 +195,11 @@ For each new leaderboard submission, append:
 - delta vs current anchor
 - decision (`keep`/`downgrade`/`stop track`)
 - next action
+
+---
+
+## Filename Governance (Operational)
+
+1. Kaggle-submitted files are immutable identifiers and must not be renamed.
+2. New candidate files must follow the active naming template in `reports/planning/leaderboard_gap_recovery_plan_2026-04-25.md`.
+3. The frozen filename list is tracked in `submission_candidates/README.md`.
