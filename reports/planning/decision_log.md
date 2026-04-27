@@ -227,3 +227,24 @@ For each new leaderboard submission, append:
    - branch A: calibrated blend
    - branch B: OOF stacking
 3. If both branches underperform anchor by more than the stop threshold under repeated checks, open pseudo-label branch with strict confidence filtering.
+
+---
+
+## Day4 Public Evidence Update (2026-04-27 Late)
+
+### Observed submission
+- `candidate_day3_roberta80_deberta20_softvote.csv`: public `0.75151`
+
+### Comparative deltas
+- vs anchor `candidate_01_R04.csv` (`0.75647`): `-0.00496`
+- vs Day3 weighted `0.7/0.3` (`0.75399`): `-0.00248`
+
+### What was learned
+1. Moving weight from `0.7/0.3` to `0.8/0.2` reduced public performance.
+2. Pure weight-step continuation is now low expected value under current quota constraints.
+3. Cross-backbone branch remains potentially useful, but must move to method-level changes rather than ratio-only tweaks.
+
+### Day4 decision
+1. De-prioritize additional weight-only submissions.
+2. Next upside slot should test OOF stacking as a single-variable method change.
+3. Keep calibration as a separate follow-up branch, not combined with stacking in the same submission.
