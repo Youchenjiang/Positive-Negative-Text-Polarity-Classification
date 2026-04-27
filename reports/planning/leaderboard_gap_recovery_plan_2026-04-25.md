@@ -3,6 +3,7 @@
 Update note (same day): Day 1 submission quota has been used. Plan below is revised to start from Day 2 with corrected ensemble pipeline and score-threshold decision gates.
 
 Update note (2026-04-26): `candidate_kf5_seed42_r04_fix.csv` scored 0.74710 on public LB, which is below both `candidate_01_R04` (0.75647) and `candidate_kf5_seed45_r04` (0.75316). The K-fold seed42 safe-track is therefore downgraded from anchor status.
+Update note (2026-04-27 night): model pool is now explicitly locked to `roberta-base + microsoft/deberta-base` for Day4-Day5 execution. Pure weight-only exploration is de-prioritized after no overwrite signal at `0.7/0.3`; next upside steps are calibration-first blending and OOF stacking.
 
 ## 1) Current Situation Snapshot
 
@@ -190,6 +191,13 @@ Day4 queue priority:
 1. Safe: `submission_candidates/submitted_frozen/candidate_01_R04.csv` (anchor preservation).
 2. Upside: `submission_candidates/day4_queue/candidate_day3_roberta80_deberta20_softvote.csv`.
 
+Day4 additional directive (updated):
+1. Execute queued `0.8/0.2` probe first.
+2. Do not continue dense weight sweep after that probe unless overwrite signal appears.
+3. Use remaining optimization bandwidth for:
+   - calibration branch on existing OOF/test probabilities
+   - OOF stacking branch with leakage-safe meta training
+
 ### Day 5: Branch Selection and Pool Lock
 
 Tasks:
@@ -203,6 +211,13 @@ Tasks:
 Submission plan:
 1. Safe anchor + best non-anchor candidate.
 2. No exploratory submission if it does not add new information.
+
+Day5 branch selection refresh:
+1. Candidate comparison order:
+   - anchor (`candidate_01_R04.csv`)
+   - calibrated blend candidate
+   - OOF stacking candidate
+2. If both non-anchor candidates fail stop-loss criteria, open one high-confidence pseudo-label experiment only (single controlled branch).
 
 ### Day 6-7: Conservative Finalization
 

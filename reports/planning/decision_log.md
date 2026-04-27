@@ -203,3 +203,27 @@ For each new leaderboard submission, append:
 1. Kaggle-submitted files are immutable identifiers and must not be renamed.
 2. New candidate files must follow the active naming template in `reports/planning/leaderboard_gap_recovery_plan_2026-04-25.md`.
 3. The frozen filename list is tracked in `submission_candidates/README.md`.
+
+---
+
+## Day4 Planning Update (2026-04-27 Night)
+
+### Confirmed model selection for current cycle
+1. Keep only two active backbones for immediate optimization:
+   - `roberta-base`
+   - `microsoft/deberta-base`
+2. Keep `microsoft/deberta-v3-base` out of mainline until separate stability recovery evidence exists.
+
+### Decision adjustment
+1. Weighted soft-vote remains valid but is now considered near-saturation after `0.7/0.3` no-overwrite evidence.
+2. Next upside slots should shift from pure weight tweaks to:
+   - calibration-first blending
+   - OOF-based stacking
+3. OOF is not a submission artifact; it is the training signal for meta-combination and calibration decisions.
+
+### Immediate operational rule
+1. Day4 queue still executes `0.8/0.2` as the first upside probe.
+2. After that probe, prioritize one branch per slot:
+   - branch A: calibrated blend
+   - branch B: OOF stacking
+3. If both branches underperform anchor by more than the stop threshold under repeated checks, open pseudo-label branch with strict confidence filtering.
