@@ -2,18 +2,24 @@
 
 This folder stores all Kaggle upload candidate files.
 
+## Folder structure
+
+- `submitted_frozen/`: already submitted to Kaggle (immutable filename set).
+- `day4_queue/`: next planned submission candidates.
+- `archive_experiments/`: older or exploratory candidates kept for reference.
+
 ## 1) Frozen filenames (must not rename)
 
-The following files have already been submitted to Kaggle and are treated as immutable identifiers:
+The following files have already been submitted to Kaggle and are treated as immutable identifiers (stored under `submitted_frozen/`):
 
-- `candidate_day3_roberta70_deberta30_softvote.csv`
-- `candidate_day3_roberta_seed42_plus_deberta_base_seed42_softvote.csv`
-- `candidate_kf5_seed4244_softvote_r04_fix.csv`
-- `candidate_kf5_seed42_r04_fix.csv`
-- `candidate_kf5_seed42454445_softvote_r04.csv`
-- `candidate_kf5_seed45_r04.csv`
-- `candidate_02_R03.csv`
-- `candidate_01_R04.csv`
+- `submitted_frozen/candidate_day3_roberta70_deberta30_softvote.csv`
+- `submitted_frozen/candidate_day3_roberta_seed42_plus_deberta_base_seed42_softvote.csv`
+- `submitted_frozen/candidate_kf5_seed4244_softvote_r04_fix.csv`
+- `submitted_frozen/candidate_kf5_seed42_r04_fix.csv`
+- `submitted_frozen/candidate_kf5_seed42454445_softvote_r04.csv`
+- `submitted_frozen/candidate_kf5_seed45_r04.csv`
+- `submitted_frozen/candidate_02_R03.csv`
+- `submitted_frozen/candidate_01_R04.csv`
 
 Rule:
 - Do not rename, overwrite, or delete frozen files.
@@ -32,8 +38,10 @@ Examples:
 
 ## 3) Recommended workflow
 
-1. Keep historical submitted files unchanged.
-2. Generate new files using the new naming rule.
+1. Keep historical submitted files unchanged in `submitted_frozen/`.
+2. Put immediate next-day candidates in `day4_queue/`.
+3. Keep older exploratory candidates in `archive_experiments/`.
+4. Generate new files using the new naming rule.
 3. Record each new file in planning logs with:
    - date
    - role (`safe`/`upside`)

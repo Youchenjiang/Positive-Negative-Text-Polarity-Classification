@@ -128,7 +128,7 @@ Primary source references used in this consolidation:
 3. Switched Day3 orthogonal branch to `microsoft/deberta-base`, which produced stable 5-fold output (`OOF accuracy=0.8160`, `OOF f1=0.8180`).
 
 ### Day3 upside candidate artifact
-- `submission_candidates/candidate_day3_roberta_seed42_plus_deberta_base_seed42_softvote.csv`
+- `submission_candidates/submitted_frozen/candidate_day3_roberta_seed42_plus_deberta_base_seed42_softvote.csv`
 - Built from:
   - `reports/artifacts/test_prob_seed42_r04_fix.csv`
   - `reports/artifacts/test_prob_deberta_base_seed42.csv`
@@ -160,8 +160,8 @@ Primary source references used in this consolidation:
 - Day3 next test priority: weighted soft-vote (`RoBERTa:DeBERTa = 0.7:0.3`, then `0.8:0.2` if needed).
 
 ### Day3 weighted follow-up artifacts (ready to submit)
-- `submission_candidates/candidate_day3_roberta70_deberta30_softvote.csv`
-- `submission_candidates/candidate_day3_roberta80_deberta20_softvote.csv`
+- `submission_candidates/submitted_frozen/candidate_day3_roberta70_deberta30_softvote.csv`
+- `submission_candidates/day4_queue/candidate_day3_roberta80_deberta20_softvote.csv`
 - Diversity checks vs anchor:
   - `roberta70_deberta30` vs `candidate_01_R04`: `10.67%` disagreement
   - `roberta80_deberta20` vs `candidate_01_R04`: `10.25%` disagreement
@@ -180,8 +180,8 @@ Primary source references used in this consolidation:
 3. Day3 submission quota is exhausted; no additional Day3 uploads should be attempted.
 
 ### Day4 pre-queued action
-- Submit `submission_candidates/candidate_day3_roberta80_deberta20_softvote.csv` as first upside probe.
-- Keep safe slot on `candidate_01_R04.csv` unless new evidence overturns anchor.
+- Submit `submission_candidates/day4_queue/candidate_day3_roberta80_deberta20_softvote.csv` as first upside probe.
+- Keep safe slot on `submission_candidates/submitted_frozen/candidate_01_R04.csv` unless new evidence overturns anchor.
 
 ---
 

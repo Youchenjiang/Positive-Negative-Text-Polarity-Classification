@@ -25,10 +25,10 @@
 
 | Candidate | Source | Valid Acc | Valid F1 | File |
 |---|---|---:|---:|---|
-| `R04` | top-1 | 0.8375 | 0.8441 | `submission_candidates/candidate_01_R04.csv` |
-| `R03` | top-2 | 0.8350 | 0.8421 | `submission_candidates/candidate_02_R03.csv` |
-| `R10` | top-3 | 0.8200 | 0.8209 | `submission_candidates/candidate_03_R10.csv` |
-| `ENSEMBLE_TOP3` | soft-vote of top-3 | n/a | n/a | `submission_candidates/candidate_ensemble_top3_softvote.csv` |
+| `R04` | top-1 | 0.8375 | 0.8441 | `submission_candidates/submitted_frozen/candidate_01_R04.csv` |
+| `R03` | top-2 | 0.8350 | 0.8421 | `submission_candidates/submitted_frozen/candidate_02_R03.csv` |
+| `R10` | top-3 | 0.8200 | 0.8209 | `submission_candidates/archive_experiments/candidate_03_R10.csv` |
+| `ENSEMBLE_TOP3` | soft-vote of top-3 | n/a | n/a | `submission_candidates/archive_experiments/candidate_ensemble_top3_softvote.csv` |
 
 ## 4) Daily Two-Submission Plan
 
@@ -75,7 +75,7 @@
 
 ### Upside slot (priority order)
 1. Weighted soft-vote `RoBERTa:DeBERTa = 0.8:0.2`  
-   File: `submission_candidates/candidate_day3_roberta80_deberta20_softvote.csv`
+   File: `submission_candidates/day4_queue/candidate_day3_roberta80_deberta20_softvote.csv`
 2. If Day4 still ties/regresses, stop weight-only tweaks and switch to a more orthogonal branch (e.g., pseudo-label or calibration branch).
 
 ### Decision gates

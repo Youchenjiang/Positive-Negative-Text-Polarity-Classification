@@ -67,7 +67,7 @@ python scripts/train/roberta_kfold_ensemble_v2.py \
   --weight-decay 0.01 \
   --warmup-steps 150 \
   --label-smoothing 0.0 \
-  --submission-output submission_candidates/candidate_kf5_seed42_r04.csv \
+  --submission-output submission_candidates/archive_experiments/candidate_kf5_seed42_r04.csv \
   --test-prob-output reports/artifacts/test_prob_seed42_r04.csv \
   --oof-output reports/artifacts/roberta_kfold_oof_seed42_r04.csv \
   --report-output reports/experiments/roberta_kfold_report_seed42_r04.md
@@ -82,7 +82,7 @@ Correct soft-vote command (must use test probability files, not OOF):
 ```bash
 python scripts/ensemble/generate_softvote_ensemble.py \
   --inputs reports/artifacts/test_prob_seed42_r04.csv reports/artifacts/test_prob_seed43_r04.csv reports/artifacts/test_prob_seed44_r04.csv \
-  --output submission_candidates/candidate_kf5_seed424344_softvote_r04.csv
+  --output submission_candidates/archive_experiments/candidate_kf5_seed424344_softvote_r04.csv
 ```
 
 Guardrail:
@@ -121,7 +121,7 @@ Primary tasks:
 Output targets:
 - reports/artifacts/test_prob_seed42_r04.csv
 - reports/artifacts/test_prob_seed44_r04.csv
-- submission_candidates/candidate_kf5_seed4244_softvote_r04_fix.csv
+- submission_candidates/submitted_frozen/candidate_kf5_seed4244_softvote_r04_fix.csv
 
 Executed Day2 result:
 1. Submitted safe candidate: `candidate_kf5_seed42_r04_fix.csv`
@@ -183,12 +183,12 @@ Day4 stop rule:
 - If orthogonal branch loses to anchor by >0.004 for 2 consecutive submissions, pause that branch.
 
 Prepared files (generated):
-- `submission_candidates/candidate_day3_roberta70_deberta30_softvote.csv`
-- `submission_candidates/candidate_day3_roberta80_deberta20_softvote.csv`
+- `submission_candidates/submitted_frozen/candidate_day3_roberta70_deberta30_softvote.csv`
+- `submission_candidates/day4_queue/candidate_day3_roberta80_deberta20_softvote.csv`
 
 Day4 queue priority:
-1. Safe: `candidate_01_R04.csv` (anchor preservation).
-2. Upside: `submission_candidates/candidate_day3_roberta80_deberta20_softvote.csv`.
+1. Safe: `submission_candidates/submitted_frozen/candidate_01_R04.csv` (anchor preservation).
+2. Upside: `submission_candidates/day4_queue/candidate_day3_roberta80_deberta20_softvote.csv`.
 
 ### Day 5: Branch Selection and Pool Lock
 
