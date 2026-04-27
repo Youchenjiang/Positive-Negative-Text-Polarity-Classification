@@ -13,7 +13,9 @@ This folder stores all Kaggle upload candidate files.
 The following files have already been submitted to Kaggle and are treated as immutable identifiers (stored under `submitted_frozen/`):
 
 - `submitted_frozen/candidate_day3_roberta70_deberta30_softvote.csv`
+- `submitted_frozen/candidate_day3_roberta80_deberta20_softvote.csv`
 - `submitted_frozen/candidate_day3_roberta_seed42_plus_deberta_base_seed42_softvote.csv`
+- `submitted_frozen/candidate_day4_upside_roberta_deberta_oof_stacking_v1.csv`
 - `submitted_frozen/candidate_kf5_seed4244_softvote_r04_fix.csv`
 - `submitted_frozen/candidate_kf5_seed42_r04_fix.csv`
 - `submitted_frozen/candidate_kf5_seed42454445_softvote_r04.csv`
@@ -42,7 +44,7 @@ Examples:
 2. Put immediate next-day candidates in `day4_queue/`.
 3. Keep older exploratory candidates in `archive_experiments/`.
 4. Generate new files using the new naming rule.
-3. Record each new file in planning logs with:
+5. Record each new file in planning logs with:
    - date
    - role (`safe`/`upside`)
    - source probabilities/models

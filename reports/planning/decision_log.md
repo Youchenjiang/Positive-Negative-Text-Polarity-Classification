@@ -248,3 +248,25 @@ For each new leaderboard submission, append:
 1. De-prioritize additional weight-only submissions.
 2. Next upside slot should test OOF stacking as a single-variable method change.
 3. Keep calibration as a separate follow-up branch, not combined with stacking in the same submission.
+
+---
+
+## Day4 Method-Change Evidence Update (2026-04-27 Night)
+
+### Observed submission
+- `candidate_day4_upside_roberta_deberta_oof_stacking_v1.csv`: public `0.75564`
+
+### Comparative deltas
+- vs anchor `candidate_01_R04.csv` (`0.75647`): `-0.00083`
+- vs Day4 `0.8/0.2` weighted probe (`0.75151`): `+0.00413`
+- vs Day3 `0.7/0.3` weighted run (`0.75399`): `+0.00165`
+
+### What was learned
+1. OOF stacking is materially stronger than pure Day4 weight continuation under the same base model pool.
+2. The cross-backbone route is still valid when moved from ratio tuning to method-level combination.
+3. Stacking is now the best non-anchor candidate observed so far in this branch.
+
+### Decision
+1. Promote OOF stacking to primary upside/hedge candidate.
+2. Keep `candidate_01_R04.csv` as anchor because overwrite condition is not met yet.
+3. Next test remains single-variable: calibration-only submission, separated from stacking.
