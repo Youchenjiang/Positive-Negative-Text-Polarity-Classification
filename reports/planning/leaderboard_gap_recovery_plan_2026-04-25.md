@@ -315,3 +315,10 @@ Stop searching and lock pool if any condition is true:
 Day5 extension guardrail:
 5. For external model references, introduce only one new backbone per cycle, and require OOF/test integrity + complementarity evidence before pool promotion.
 6. Current selected third backbone is `Elron/deberta-v3-large-sentiment`; other external references are frozen unless this branch fails to produce valid fine-tuned artifacts.
+
+Formal third-model result update:
+7. The selected Elron branch completed 5-fold fine-tuning with OOF accuracy `0.863500` and OOF f1 `0.863432`.
+8. Formal three-model stacking produced OOF accuracy `0.867000`, making it the highest local OOF combination in this sprint.
+9. Next submission order:
+   - first: `submission_candidates/day5_queue/candidate_day5_formal_3way_stacking_elron_kfold.csv`
+   - second: `submission_candidates/day5_queue/candidate_day5_formal_softvote_r50_d20_e30.csv`

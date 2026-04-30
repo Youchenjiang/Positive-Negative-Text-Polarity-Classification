@@ -340,3 +340,31 @@ For each new leaderboard submission, append:
    - formal three-model stacking
    - formal conservative three-model soft-vote
 3. Use the final two submissions only for evidence-driven adjustments from those results.
+
+---
+
+## Day5 Formal Third-Model Build Result
+
+### Formal Elron branch
+- Model: `Elron/deberta-v3-large-sentiment`
+- Run type: 5-fold fine-tune with binary classification head
+- OOF accuracy: `0.863500`
+- OOF f1: `0.863432`
+- OOF logloss: `0.591782`
+- Submission: `submission_candidates/day5_queue/candidate_day5_formal_elron_deberta_v3_large_kfold.csv`
+- Test label counts: `{0: 5469, 1: 5531}`
+
+### Formal three-model candidates
+1. `candidate_day5_formal_3way_stacking_elron_kfold.csv`
+   - OOF accuracy: `0.867000`
+   - OOF f1: `0.867000`
+   - OOF logloss: `0.350544`
+   - Test label counts: `{0: 5448, 1: 5552}`
+2. `candidate_day5_formal_softvote_r50_d20_e30.csv`
+   - Weights: RoBERTa `0.50`, DeBERTa-base `0.20`, Elron `0.30`
+   - Test label counts: `{0: 5420, 1: 5580}`
+
+### Decision
+1. Promote formal three-model stacking to the first recommended next submission.
+2. Keep formal conservative soft-vote as the second recommended next submission.
+3. Do not prioritize the zero-shot Elron candidate now that the fine-tuned branch exists.
