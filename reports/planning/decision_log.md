@@ -293,3 +293,16 @@ For each new leaderboard submission, append:
 1. Must produce valid OOF + test probability artifacts with existing integrity checks.
 2. Must show useful complementarity (prediction disagreement/correlation signal) vs current strongest hedge.
 3. Must improve either OOF blend metrics or public upside evidence without violating stop-loss rules.
+
+### Day5 first expansion run status
+1. Completed one external reference trial with `cardiffnlp/twitter-roberta-base-sentiment-latest` (inference-only, no task fine-tune).
+2. Artifacts generated:
+   - `reports/artifacts/twitter_roberta_latest_train_prob_day5.csv`
+   - `reports/artifacts/test_prob_twitter_roberta_latest_day5.csv`
+   - `submission_candidates/day5_queue/candidate_day5_upside_twitter_roberta_latest_zeroft.csv`
+3. Local proxy metrics on train:
+   - accuracy: `0.7235`
+   - f1: `0.6584`
+4. Interpretation:
+   - zero-shot direct transfer quality is weaker than current core branch.
+   - keep as exploratory candidate only until public-LB evidence confirms additive value.

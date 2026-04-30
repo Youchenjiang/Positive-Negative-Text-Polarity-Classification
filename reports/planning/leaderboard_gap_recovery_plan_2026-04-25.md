@@ -7,6 +7,7 @@ Update note (2026-04-27 night): model pool is now explicitly locked to `roberta-
 Update note (2026-04-27 late): `candidate_day3_roberta80_deberta20_softvote.csv` (Day4 probe A; frozen filename kept) scored 0.75151 (delta vs anchor: -0.00496), confirming no gain from further ratio-only continuation.
 Update note (2026-04-27 night 2): `candidate_day4_upside_roberta_deberta_oof_stacking_v1.csv` scored 0.75564 (delta vs anchor: -0.00083), becoming the strongest non-anchor line in the Day4 cycle.
 Update note (2026-04-30): Day5 references now include tweet-specialized expansion candidates (`twitter-roberta-latest`, `BERTweet sentiment`, `DeBERTa-v3-large sentiment`, `SiEBERT`) with strict single-variable entry gates.
+Update note (2026-04-30 night): first external trial `twitter-roberta-base-sentiment-latest` (no fine-tune) has been generated as an exploratory candidate; local proxy quality is below current core branch and awaits public evidence.
 
 ## 1) Current Situation Snapshot
 
