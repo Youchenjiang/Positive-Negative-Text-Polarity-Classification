@@ -320,5 +320,10 @@ Formal third-model result update:
 7. The selected Elron branch completed 5-fold fine-tuning with OOF accuracy `0.863500` and OOF f1 `0.863432`.
 8. Formal three-model stacking produced OOF accuracy `0.867000`, making it the highest local OOF combination in this sprint.
 9. Next submission order:
-   - first: `submission_candidates/day5_queue/candidate_day5_formal_3way_stacking_elron_kfold.csv`
+   - first: `submission_candidates/submitted_frozen/candidate_day5_formal_3way_stacking_elron_kfold.csv`
    - second: `submission_candidates/day5_queue/candidate_day5_formal_softvote_r50_d20_e30.csv`
+
+Day5 public result update:
+10. `candidate_day5_formal_3way_stacking_elron_kfold.csv` scored `0.78925`, improving over the prior anchor by `+0.03278`.
+11. The remaining same-day comparison should be the conservative formal soft-vote candidate, not a new branch.
+12. The new strategic anchor is the formal three-model stacking line unless a later private-risk hedge gives a better public/private balance.

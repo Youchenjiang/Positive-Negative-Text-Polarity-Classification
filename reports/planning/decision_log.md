@@ -368,3 +368,25 @@ For each new leaderboard submission, append:
 1. Promote formal three-model stacking to the first recommended next submission.
 2. Keep formal conservative soft-vote as the second recommended next submission.
 3. Do not prioritize the zero-shot Elron candidate now that the fine-tuned branch exists.
+
+---
+
+## Day5 Public Evidence Update
+
+### Observed submission
+- `candidate_day5_formal_3way_stacking_elron_kfold.csv`: public `0.78925`
+
+### Comparative deltas
+- vs previous anchor `candidate_01_R04.csv` (`0.75647`): `+0.03278`
+- vs Day4 two-model OOF stacking (`0.75564`): `+0.03361`
+- vs Day3 best cross-backbone soft-vote (`0.75399`): `+0.03526`
+
+### What was learned
+1. Formal third-model fine-tuning is the first route-level breakthrough after several small or negative blending probes.
+2. The improvement is too large to explain as a minor weighting artifact; it validates the research hypothesis that task-specialized sentiment pretraining adds missing information for ambiguous polarity texts.
+3. OOF stacking remains a valid fusion method, but the decisive factor was upgrading the model pool with a properly fine-tuned third backbone.
+
+### Decision
+1. Promote `candidate_day5_formal_3way_stacking_elron_kfold.csv` to the new public anchor.
+2. Freeze the submitted filename under `submission_candidates/submitted_frozen/`.
+3. Use the remaining same-day slot, if available, for the conservative formal three-model soft-vote only as a clean method-risk hedge.
