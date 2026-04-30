@@ -13,11 +13,14 @@ Binary conversion rule:
 from __future__ import annotations
 
 import argparse
+import json
+import tempfile
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import torch
+from huggingface_hub import hf_hub_download, snapshot_download
 from sklearn.metrics import accuracy_score, f1_score, log_loss
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
@@ -47,6 +50,49 @@ def normalize_for_twitter_models(text: str) -> str:
         else:
             parts.append(token)
     return " ".join(parts)
+
+
+def _repair_config_dict_if_needed(raw: dict) -> dict:
+    """Some checkpoints ship invalid id2label (e.g. {\"0\": 0, \"1\": 1}) which breaks strict config parsing."""
+    id2 = raw.get("id2label")
+    if not isinstance(id2, dict):
+        return raw
+    vals = list(id2.values())
+    if not vals or not all(isinstance(v, int) for v in vals):
+        return raw
+    n = int(raw.get("num_labels", len(id2)))
+    if n == 3:
+        names = ["negative", "neutral", "positive"]
+    elif n == 2:
+        names = ["negative", "positive"]
+    else:
+        names = [f"label_{i}" for i in range(n)]
+    raw = dict(raw)
+    raw["id2label"] = {str(i): names[i] for i in range(min(n, len(names)))}
+    raw["label2id"] = {names[i]: i for i in range(min(n, len(names)))}
+    return raw
+
+
+def _config_needs_id2label_repair(model_name: str) -> bool:
+    cfg_path = hf_hub_download(repo_id=model_name, filename="config.json")
+    raw = json.loads(Path(cfg_path).read_text(encoding="utf-8"))
+    id2 = raw.get("id2label")
+    if not isinstance(id2, dict) or not id2:
+        return False
+    return all(isinstance(v, int) for v in id2.values())
+
+
+def resolve_model_load_path(model_name: str) -> tuple[str, bool]:
+    """Return (load_path, repaired_config). If config id2label is invalid, snapshot to a temp dir and fix config.json."""
+    if not _config_needs_id2label_repair(model_name):
+        return model_name, False
+    local_dir = Path(tempfile.mkdtemp(prefix="hf_cfgfix_"))
+    snapshot_download(repo_id=model_name, local_dir=str(local_dir), local_dir_use_symlinks=False)
+    cfg_path = local_dir / "config.json"
+    raw = json.loads(cfg_path.read_text(encoding="utf-8"))
+    fixed = _repair_config_dict_if_needed(raw)
+    cfg_path.write_text(json.dumps(fixed, indent=2), encoding="utf-8")
+    return str(local_dir), True
 
 
 def build_positive_mask(id2label: dict[int, str]) -> np.ndarray:
@@ -95,8 +141,9 @@ def main() -> None:
     if "TEXT" not in test_df.columns:
         raise ValueError("test CSV must contain TEXT column")
 
-    tokenizer = AutoTokenizer.from_pretrained(args.model_name)
-    model = AutoModelForSequenceClassification.from_pretrained(args.model_name)
+    load_path, config_repaired = resolve_model_load_path(args.model_name)
+    tokenizer = AutoTokenizer.from_pretrained(load_path)
+    model = AutoModelForSequenceClassification.from_pretrained(load_path)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
     model.eval()
@@ -167,6 +214,8 @@ def main() -> None:
         "",
         "## Model",
         f"- model: `{args.model_name}`",
+        f"- load_path: `{load_path}`",
+        f"- config_repaired: `{config_repaired}`",
         f"- device: `{device}`",
         f"- labels: `{id2label}`",
         f"- positive mask: `{positive_mask.tolist()}`",
