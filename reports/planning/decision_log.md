@@ -390,3 +390,23 @@ For each new leaderboard submission, append:
 1. Promote `candidate_day5_formal_3way_stacking_elron_kfold.csv` to the new public anchor.
 2. Freeze the submitted filename under `submission_candidates/submitted_frozen/`.
 3. Use the remaining same-day slot, if available, for the conservative formal three-model soft-vote only as a clean method-risk hedge.
+
+### Second Day5 comparison submission
+- `candidate_day5_formal_softvote_r50_d20_e30.csv`: public `0.77548`
+
+### Comparative deltas
+- vs new stacking anchor `candidate_day5_formal_3way_stacking_elron_kfold.csv` (`0.78925`): `-0.01377`
+- vs previous pre-Day5 anchor `candidate_01_R04.csv` (`0.75647`): `+0.01901`
+- vs Day4 two-model OOF stacking (`0.75564`): `+0.01984`
+
+### What was learned
+1. The third model itself is genuinely useful: even a fixed conservative soft-vote beats all pre-Day5 public submissions.
+2. OOF logistic stacking is still the stronger fusion strategy: it beats the conservative soft-vote by `+0.01377`.
+3. The final paper should separate these findings:
+   - model-pool expansion produced the major breakthrough
+   - learned stacking produced the best exploitation of that expanded pool
+
+### Updated decision
+1. Keep formal three-model stacking as the primary final candidate.
+2. Keep formal three-model soft-vote as the best hedge/second candidate.
+3. Do not return to two-model-only blending unless private-risk analysis demands a conservative fallback.

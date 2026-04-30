@@ -325,5 +325,6 @@ Formal third-model result update:
 
 Day5 public result update:
 10. `candidate_day5_formal_3way_stacking_elron_kfold.csv` scored `0.78925`, improving over the prior anchor by `+0.03278`.
-11. The remaining same-day comparison should be the conservative formal soft-vote candidate, not a new branch.
+11. `candidate_day5_formal_softvote_r50_d20_e30.csv` scored `0.77548`, improving over the prior anchor by `+0.01901` but trailing formal stacking by `-0.01377`.
 12. The new strategic anchor is the formal three-model stacking line unless a later private-risk hedge gives a better public/private balance.
+13. The conservative soft-vote becomes the clean second candidate because it verifies that the third model, not only the meta learner, is responsible for the Day5 uplift.

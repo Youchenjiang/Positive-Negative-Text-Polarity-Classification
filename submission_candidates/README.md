@@ -17,6 +17,7 @@ The following files have already been submitted to Kaggle and are treated as imm
 - `submitted_frozen/candidate_day3_roberta_seed42_plus_deberta_base_seed42_softvote.csv`
 - `submitted_frozen/candidate_day4_upside_roberta_deberta_oof_stacking_v1.csv`
 - `submitted_frozen/candidate_day5_formal_3way_stacking_elron_kfold.csv`
+- `submitted_frozen/candidate_day5_formal_softvote_r50_d20_e30.csv`
 - `submitted_frozen/candidate_kf5_seed4244_softvote_r04_fix.csv`
 - `submitted_frozen/candidate_kf5_seed42_r04_fix.csv`
 - `submitted_frozen/candidate_kf5_seed42454445_softvote_r04.csv`
