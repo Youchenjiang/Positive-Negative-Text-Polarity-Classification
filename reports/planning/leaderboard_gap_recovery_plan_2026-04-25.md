@@ -4,7 +4,7 @@ Update note (same day): Day 1 submission quota has been used. Plan below is revi
 
 Update note (2026-04-26): `candidate_kf5_seed42_r04_fix.csv` scored 0.74710 on public LB, which is below both `candidate_01_R04` (0.75647) and `candidate_kf5_seed45_r04` (0.75316). The K-fold seed42 safe-track is therefore downgraded from anchor status.
 Update note (2026-04-27 night): model pool is now explicitly locked to `roberta-base + microsoft/deberta-base` for Day4-Day5 execution. Pure weight-only exploration is de-prioritized after no overwrite signal at `0.7/0.3`; next upside steps are calibration-first blending and OOF stacking.
-Update note (2026-04-27 late): `candidate_day3_roberta80_deberta20_softvote.csv` scored 0.75151 (delta vs anchor: -0.00496), confirming no gain from further ratio-only continuation.
+Update note (2026-04-27 late): `candidate_day3_roberta80_deberta20_softvote.csv` (Day4 probe A; frozen filename kept) scored 0.75151 (delta vs anchor: -0.00496), confirming no gain from further ratio-only continuation.
 Update note (2026-04-27 night 2): `candidate_day4_upside_roberta_deberta_oof_stacking_v1.csv` scored 0.75564 (delta vs anchor: -0.00083), becoming the strongest non-anchor line in the Day4 cycle.
 
 ## 1) Current Situation Snapshot
@@ -187,11 +187,11 @@ Day4 stop rule:
 
 Prepared files (generated):
 - `submission_candidates/submitted_frozen/candidate_day3_roberta70_deberta30_softvote.csv`
-- `submission_candidates/day4_queue/candidate_day3_roberta80_deberta20_softvote.csv`
+- `submission_candidates/submitted_frozen/candidate_day3_roberta80_deberta20_softvote.csv` *(submitted on Day4; frozen filename kept for traceability)*
 
 Day4 queue priority:
 1. Safe: `submission_candidates/submitted_frozen/candidate_01_R04.csv` (anchor preservation).
-2. Upside: `submission_candidates/day4_queue/candidate_day3_roberta80_deberta20_softvote.csv`.
+2. Upside: `submission_candidates/submitted_frozen/candidate_day3_roberta80_deberta20_softvote.csv`.
 
 Day4 additional directive (updated):
 1. Execute queued `0.8/0.2` probe first.

@@ -233,7 +233,7 @@ For each new leaderboard submission, append:
 ## Day4 Public Evidence Update (2026-04-27 Late)
 
 ### Observed submission
-- `candidate_day3_roberta80_deberta20_softvote.csv`: public `0.75151`
+- `candidate_day3_roberta80_deberta20_softvote.csv` (Day4 probe A; frozen filename kept): public `0.75151`
 
 ### Comparative deltas
 - vs anchor `candidate_01_R04.csv` (`0.75647`): `-0.00496`
