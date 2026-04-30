@@ -8,6 +8,7 @@ Update note (2026-04-27 late): `candidate_day3_roberta80_deberta20_softvote.csv`
 Update note (2026-04-27 night 2): `candidate_day4_upside_roberta_deberta_oof_stacking_v1.csv` scored 0.75564 (delta vs anchor: -0.00083), becoming the strongest non-anchor line in the Day4 cycle.
 Update note (2026-04-30): Day5 references now include tweet-specialized expansion candidates (`twitter-roberta-latest`, `BERTweet sentiment`, `DeBERTa-v3-large sentiment`, `SiEBERT`) with strict single-variable entry gates.
 Update note (2026-04-30 night): first external trial `twitter-roberta-base-sentiment-latest` (no fine-tune) has been generated as an exploratory candidate; local proxy quality is below current core branch and awaits public evidence.
+Update note (2026-05-01): remaining submission budget is now treated as a third-model formalization sprint. The selected third backbone is `Elron/deberta-v3-large-sentiment`, but zero-shot artifacts are exploratory only; the final line requires fine-tuned 5-fold OOF/test probabilities before three-model stacking or soft-vote submission.
 
 ## 1) Current Situation Snapshot
 
@@ -209,16 +210,19 @@ Day4 additional directive (updated):
 ### Day 5: Branch Selection and Pool Lock
 
 Tasks:
-1. Compare all branches by public evidence:
-   - Anchor single model
-   - Corrected soft-vote line
-   - Orthogonal branch line
-2. Lock top-3 final-candidate pool by observed public robustness.
-3. Reproduce each locked candidate once to ensure file integrity and deterministic pipeline behavior.
+1. Promote Day5 from "try another external model" to "formalize the third backbone."
+2. Build a fine-tuned `Elron/deberta-v3-large-sentiment` 5-fold branch with the same artifact standard as RoBERTa and DeBERTa.
+3. Produce OOF and test probabilities before any final submission candidate is trusted.
+4. Compare only clean three-model candidates:
+   - formal three-way OOF stacking
+   - conservative three-way soft-vote
+5. Reproduce each selected candidate once to ensure file integrity and deterministic pipeline behavior.
 
 Submission plan:
-1. Safe anchor + best non-anchor candidate.
-2. No exploratory submission if it does not add new information.
+1. Do not spend remaining submission budget on zero-shot Elron unless fine-tuning becomes infeasible.
+2. First remaining slot target: formal three-model stacking.
+3. Second remaining slot target: formal conservative three-model soft-vote.
+4. Reserve the last two slots for targeted adjustments based on public evidence.
 
 Day5 branch selection refresh:
 1. Candidate comparison order:
@@ -310,3 +314,4 @@ Stop searching and lock pool if any condition is true:
 
 Day5 extension guardrail:
 5. For external model references, introduce only one new backbone per cycle, and require OOF/test integrity + complementarity evidence before pool promotion.
+6. Current selected third backbone is `Elron/deberta-v3-large-sentiment`; other external references are frozen unless this branch fails to produce valid fine-tuned artifacts.

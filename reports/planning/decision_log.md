@@ -306,3 +306,37 @@ For each new leaderboard submission, append:
 4. Interpretation:
    - zero-shot direct transfer quality is weaker than current core branch.
    - keep as exploratory candidate only until public-LB evidence confirms additive value.
+
+---
+
+## Day5 Third-Model Formalization Decision (Current)
+
+### Why this decision is not a random model add
+1. Two-model RoBERTa + DeBERTa stacking already recovered most of the public-LB gap but still did not overwrite the anchor.
+2. Pure soft-vote weight movement has shown diminishing returns after the `0.7/0.3` tie and `0.8/0.2` regression.
+3. The next logical variable is therefore model-pool heterogeneity, not another ratio sweep.
+
+### Third backbone role
+- Selected third-model direction: `Elron/deberta-v3-large-sentiment`.
+- Research role: task-specialized sentiment prior, not merely a larger generic model.
+- Expected value: provide complementary sentiment-boundary evidence for ambiguous, mixed, or "seems-positive-but-not-obvious" texts.
+
+### Required upgrade before using final submission budget
+1. Treat the current Elron zero-shot artifacts as exploratory only.
+2. Build a formal 5-fold fine-tuned Elron branch with the same governance as the first two models:
+   - raw text input unless a controlled normalization study says otherwise
+   - stratified folds
+   - max length 128
+   - weight decay 0.01
+   - no label smoothing for the first formal run
+   - strict `row_id`, probability, and OOF/test alignment checks
+3. Only after valid OOF + test probabilities exist, generate final three-model candidates:
+   - three-way OOF stacking
+   - conservative three-way soft-vote
+
+### Final-submission control
+1. With only four submissions left, do not submit the current zero-shot Elron candidate unless no fine-tuned artifact can be produced.
+2. Use the first two remaining submissions for the two cleanest third-model tests:
+   - formal three-model stacking
+   - formal conservative three-model soft-vote
+3. Use the final two submissions only for evidence-driven adjustments from those results.
