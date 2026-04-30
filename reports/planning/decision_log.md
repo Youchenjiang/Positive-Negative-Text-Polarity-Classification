@@ -270,3 +270,26 @@ For each new leaderboard submission, append:
 1. Promote OOF stacking to primary upside/hedge candidate.
 2. Keep `candidate_01_R04.csv` as anchor because overwrite condition is not met yet.
 3. Next test remains single-variable: calibration-only submission, separated from stacking.
+
+---
+
+## Day5 External Model Reference Intake (Perplexity Notes)
+
+### Purpose
+- Record model expansion candidates as references only, without changing the current Day4-validated core decision yet.
+
+### Candidate shortlist (tweet-specialized or high-generalization)
+1. `cardiffnlp/twitter-roberta-base-sentiment-latest`
+2. `finiteautomata/bertweet-base-sentiment-analysis`
+3. `Elron/deberta-v3-large-sentiment`
+4. `siebert/sentiment-roberta-large-english`
+
+### Current stance
+1. Keep active base pool unchanged for immediate comparisons: `roberta-base + microsoft/deberta-base`.
+2. Treat new backbones as controlled expansion branch (one new backbone variable at a time).
+3. Prioritize method variables first (stacking/calibration), then expand model pool only if incremental evidence stalls.
+
+### Entry gates for adding a new model to ensemble pool
+1. Must produce valid OOF + test probability artifacts with existing integrity checks.
+2. Must show useful complementarity (prediction disagreement/correlation signal) vs current strongest hedge.
+3. Must improve either OOF blend metrics or public upside evidence without violating stop-loss rules.
