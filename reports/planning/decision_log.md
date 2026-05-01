@@ -410,3 +410,29 @@ For each new leaderboard submission, append:
 1. Keep formal three-model stacking as the primary final candidate.
 2. Keep formal three-model soft-vote as the best hedge/second candidate.
 3. Do not return to two-model-only blending unless private-risk analysis demands a conservative fallback.
+
+---
+
+## Day6 Final Submission Conclusion (Before Private Score)
+
+### Final-day submissions
+1. `candidate_final_3way_stacking_c03_elron_kfold.csv`: public `0.78815`
+2. `candidate_final_softvote_r05_d45_e50_oofopt.csv`: public `0.78760`
+
+### Comparative deltas
+- vs Day5 best `candidate_day5_formal_3way_stacking_elron_kfold.csv` (`0.78925`):
+  - C=0.3 stacking: `-0.00110`
+  - OOF-optimized soft-vote: `-0.00165`
+- vs pre-third-model anchor `candidate_01_R04.csv` (`0.75647`):
+  - C=0.3 stacking: `+0.03168`
+  - OOF-optimized soft-vote: `+0.03113`
+
+### Final selection before private leaderboard
+1. Select `candidate_day5_formal_3way_stacking_elron_kfold.csv` as the primary final candidate because it has the highest public score (`0.78925`) and is the validated breakthrough line.
+2. Select `candidate_final_softvote_r05_d45_e50_oofopt.csv` as the second final candidate because it is a high-scoring method-diverse hedge.
+3. Do not select `candidate_final_3way_stacking_c03_elron_kfold.csv` despite its higher public score than soft-vote because it is highly correlated with the primary stacking family.
+
+### Paper-facing conclusion
+1. Day6 confirms the final gain is robust across multiple three-model variants.
+2. The strongest single submission remains learned OOF stacking.
+3. The second selected submission should diversify fusion risk rather than chase a tiny public score difference inside the same stacking family.
