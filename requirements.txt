@@ -1,0 +1,9 @@
+numpy>=2.2
+pandas>=2.3
+scikit-learn>=1.6
+torch>=2.0
+transformers>=4.40
+huggingface_hub>=0.23
+accelerate>=0.30
+sentence-transformers>=3.0
+sentencepiece>=0.2
