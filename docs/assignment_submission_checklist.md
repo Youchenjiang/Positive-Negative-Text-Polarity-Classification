@@ -76,10 +76,12 @@ scripts/ensemble/calibrate_and_blend.py
 
 ## Report Backbone
 
-Use `docs/reproducibility_workflow.md` as the procedure backbone. The report can
-then cite detailed results from:
+Use `reports/experiments/assignment_report_final_en.md` as the English report
+source. It is based on `docs/reproducibility_workflow.md` and can cite detailed
+results from:
 
 ```text
+reports/experiments/assignment_report_final_en.md
 reports/experiments/assignment_report_draft.md
 reports/experiments/baseline_report.md
 reports/experiments/baseline_context_experiments_report.md
