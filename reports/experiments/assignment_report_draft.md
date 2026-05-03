@@ -128,7 +128,18 @@ After the two-model fusion results plateaued, I introduced a third model: `Elron
 
 This was not treated as a random model addition. The reason for choosing it was that it is sentiment-specialized, so it could provide polarity-related information that general RoBERTa and DeBERTa models may lack.
 
-I first tested it as a pretrained sentiment model, but the final version was not based on zero-shot inference. Instead, I fine-tuned it using the same 5-fold protocol as the other Transformer models.
+I first tested it as a pretrained sentiment model, but the final version was not based on zero-shot inference. The exploratory run showed that the checkpoint contained useful sentiment signal, but it was not strong enough to become the final branch directly:
+
+| Exploratory third-model probe | Value |
+|---|---:|
+| zero-shot Elron train proxy accuracy | `0.7750` |
+| zero-shot Elron train proxy F1 | `0.7372` |
+| zero-shot Elron train proxy logloss | `0.5758` |
+| zero-shot test submission label counts | `{0: 7368, 1: 3632}` |
+| early three-model ArchB stacking OOF accuracy | `0.8375` |
+| early three-model ArchB stacking OOF F1 | `0.8361` |
+
+This exploratory evidence was useful for deciding that the third model was worth formalizing, but it also showed that simple zero-shot inference was not the right final method. I therefore fine-tuned it using the same 5-fold protocol as the other Transformer models.
 
 Important implementation detail:
 

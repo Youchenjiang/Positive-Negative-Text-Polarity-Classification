@@ -115,12 +115,16 @@ From Sparse Baselines to Task-Specialized Transformer Stacking for Ambiguous Bin
 
 可使用證據：
 - Zero-shot Elron train proxy accuracy: `0.7750`
+- Zero-shot Elron train proxy F1: `0.7372`
+- Zero-shot Elron train proxy logloss: `0.5758`
+- Zero-shot Elron test label counts: `{0: 7368, 1: 3632}`
+- Early ArchB 3-model stacking OOF accuracy/F1 before formal K-fold branch: `0.8375` / `0.8361`
 - Formal fine-tuned Elron OOF accuracy: `0.8635`
 - Formal fine-tuned Elron OOF F1: `0.8634`
 
 論文結論：
 - 第三模型不是任意加入，而是針對任務需求引入 sentiment-specialized prior。
-- Fine-tuning 是必要步驟，因為 zero-shot 只提供探索訊號。
+- Fine-tuning 是必要步驟，因為 zero-shot 只提供探索訊號；早期 ArchB stacking 也顯示，若第三分支尚未 formal K-fold 化，三模型融合仍不足以形成最後突破。
 
 ### Stage 6: Three-model Fusion and Final Selection
 

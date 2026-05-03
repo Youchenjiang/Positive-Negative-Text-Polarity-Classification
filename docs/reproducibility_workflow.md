@@ -173,6 +173,14 @@ Existing artifact used in the final pipeline:
 - OOF: `reports/artifacts/elron_deberta_v3_large_sent_kfold_oof_seed42.csv`
 - test probabilities: `reports/artifacts/test_prob_elron_deberta_v3_large_sent_kfold_seed42.csv`
 
+Exploratory note: an earlier zero-shot Elron probe produced
+`reports/artifacts/elron_deberta_v3_large_sent_train_prob_day5.csv`,
+`reports/artifacts/test_prob_elron_deberta_v3_large_sent_day5.csv`, and
+`reports/experiments/day5_elron_deberta_v3_large_sent_inference_report.md`.
+Those files are useful for explaining why the third model was selected, but they
+are not required for reproducing the final submission. The final reproducible
+branch is the K-fold fine-tuned artifact listed above.
+
 ## 6. Final Three-model Stacking
 
 The best final model is leakage-safe OOF logistic stacking over the three branch
