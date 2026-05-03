@@ -158,11 +158,11 @@ The first strong Transformer model was `roberta-base`. The strongest early RoBER
 | weight decay | `0.01` |
 | label smoothing | `0.0` |
 
-The early RoBERTa anchor submission was:
+The early RoBERTa anchor became the first strong local model and the first external leaderboard anchor:
 
-| Candidate | Public Score | Private Score |
-|---|---:|---:|
-| `candidate_01_R04.csv` | `0.75647` | `0.76648` |
+| Candidate | Local OOF Accuracy | Local OOF F1 | Public Score | Private Score |
+|---|---:|---:|---:|---:|
+| `candidate_01_R04.csv` | `0.8375` | `0.8441` | `0.75647` | `0.76648` |
 
 After this, I moved to stratified K-fold probability artifacts. Each model branch produced:
 
@@ -322,18 +322,23 @@ A Logistic Regression meta-model was trained on OOF probabilities only. It was t
 
 ## 11. Final Results
 
-The main public and private leaderboard results were:
+The main local and leaderboard results were:
 
 ![Figure 3. Leaderboard progression of main candidates.](../figures/leaderboard_progression.png)
 
-| Candidate | Method | Public Score | Private Score |
-|---|---|---:|---:|
-| `candidate_01_R04.csv` | RoBERTa single-model anchor | `0.75647` | `0.76648` |
-| `candidate_day4_upside_roberta_deberta_oof_stacking_v1.csv` | RoBERTa + DeBERTa stacking | `0.75564` | `0.76824` |
-| `candidate_day5_formal_softvote_r50_d20_e30.csv` | three-model conservative soft-vote | `0.77548` | `0.78819` |
-| `candidate_day5_formal_3way_stacking_elron_kfold.csv` | three-model OOF stacking | `0.78925` | `0.79796` |
-| `candidate_final_3way_stacking_c03_elron_kfold.csv` | regularized three-model stacking | `0.78815` | `0.79728` |
-| `candidate_final_softvote_r05_d45_e50_oofopt.csv` | OOF-optimized three-model soft-vote | `0.78760` | `0.79769` |
+| Candidate or Stage | Method | Local OOF Accuracy | Local OOF F1 | Public Score | Private Score |
+|---|---|---:|---:|---:|---:|
+| Sparse baseline | TF-IDF Logistic Regression | `0.6825` | `0.6817` | `-` | `-` |
+| Best sparse/context baseline | tuned sparse feature baseline | `0.6875` | `0.6923` | `-` | `-` |
+| `candidate_01_R04.csv` | RoBERTa single-model anchor | `0.8375` | `0.8441` | `0.75647` | `0.76648` |
+| `candidate_day4_upside_roberta_deberta_oof_stacking_v1.csv` | RoBERTa + DeBERTa stacking | `0.8315` | `0.8324` | `0.75564` | `0.76824` |
+| Early ArchB diagnostic | early three-model stacking before formal Elron K-fold | `0.8375` | `0.8361` | `-` | `-` |
+| Elron formal branch | fine-tuned sentiment-specialized DeBERTa-v3-large | `0.8635` | `0.8634` | `-` | `-` |
+| `candidate_day5_formal_3way_stacking_elron_kfold.csv` | three-model OOF stacking | `0.8670` | `0.8670` | `0.78925` | `0.79796` |
+| `candidate_final_3way_stacking_c03_elron_kfold.csv` | regularized three-model stacking | `0.8675` | `0.8674` | `0.78815` | `0.79728` |
+| `candidate_final_softvote_r05_d45_e50_oofopt.csv` | OOF-optimized three-model soft-vote | `0.8690` | `0.8686` | `0.78760` | `0.79769` |
+
+This table separates three evaluation layers. Local OOF scores were used to choose and debug methods before submission. Public leaderboard scores provided limited external feedback during the competition. Private leaderboard scores were used only after the competition ended to assess final generalization. Additional minor tuning experiments, including sparse feature variants, RoBERTa seed comparisons, and intermediate soft-vote weights, were recorded during development but are summarized rather than listed individually because they did not change the main decision path.
 
 The final selected submissions were:
 
