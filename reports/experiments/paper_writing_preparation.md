@@ -128,16 +128,16 @@ From Sparse Baselines to Task-Specialized Transformer Stacking for Ambiguous Bin
 - 比較 learned stacking 與 fixed-weight soft-vote 在三模型池上的差異。
 - 決定 final primary 與 hedge。
 
-Public leaderboard evidence:
+Public/private leaderboard evidence:
 
-| Candidate | Method | Public Score | Role |
-|---|---|---:|---|
-| `candidate_01_R04.csv` | RoBERTa single anchor | `0.75647` | old anchor |
-| `candidate_day4_upside_roberta_deberta_oof_stacking_v1.csv` | 2-model stacking | `0.75564` | pre-third-model best fusion |
-| `candidate_day5_formal_softvote_r50_d20_e30.csv` | 3-model conservative soft-vote | `0.77548` | third-model evidence |
-| `candidate_day5_formal_3way_stacking_elron_kfold.csv` | 3-model OOF stacking | `0.78925` | primary final |
-| `candidate_final_3way_stacking_c03_elron_kfold.csv` | regularized 3-model stacking | `0.78815` | same-family probe |
-| `candidate_final_softvote_r05_d45_e50_oofopt.csv` | OOF-optimized 3-model soft-vote | `0.78760` | final hedge |
+| Candidate | Method | Public Score | Private Score | Role |
+|---|---|---:|---:|---|
+| `candidate_01_R04.csv` | RoBERTa single anchor | `0.75647` | `0.76648` | old anchor |
+| `candidate_day4_upside_roberta_deberta_oof_stacking_v1.csv` | 2-model stacking | `0.75564` | `0.76824` | pre-third-model best fusion |
+| `candidate_day5_formal_softvote_r50_d20_e30.csv` | 3-model conservative soft-vote | `0.77548` | `0.78819` | third-model evidence |
+| `candidate_day5_formal_3way_stacking_elron_kfold.csv` | 3-model OOF stacking | `0.78925` | `0.79796` | primary final |
+| `candidate_final_3way_stacking_c03_elron_kfold.csv` | regularized 3-model stacking | `0.78815` | `0.79728` | same-family probe |
+| `candidate_final_softvote_r05_d45_e50_oofopt.csv` | OOF-optimized 3-model soft-vote | `0.78760` | `0.79769` | final hedge |
 
 Local OOF comparison:
 
@@ -151,7 +151,7 @@ Local OOF comparison:
 | Stacking C=0.3 | `0.8675` | `0.8674` |
 | OOF-optimized soft-vote 05/45/50 | `0.8690` | `0.8686` |
 
-Final selected pair before private score:
+Final selected pair:
 
 1. Primary: `candidate_day5_formal_3way_stacking_elron_kfold.csv`
 2. Hedge: `candidate_final_softvote_r05_d45_e50_oofopt.csv`
@@ -161,6 +161,7 @@ Selection rationale:
 - The primary candidate has the best public score.
 - The C=0.3 stacking variant is too correlated with the primary stacking family.
 - The optimized soft-vote is only slightly lower on public LB but uses a different fusion rule, making it the better private hedge.
+- The private leaderboard confirmed this hedge logic: optimized soft-vote (`0.79769`) was slightly better than the C=0.3 stacking variant (`0.79728`), while the original three-model stacking candidate remained the best final model (`0.79796`).
 
 ## Claims Supported by Evidence
 
@@ -174,8 +175,8 @@ Strong claims:
 Careful claims:
 
 1. Public leaderboard was used as external feedback, but not as the only basis for model selection.
-2. Private score is pending, so final generalization claims should be phrased after private result is known.
-3. The exact optimal weights may be public-split dependent; therefore, the final hedge uses method diversity instead of only public-score maximization.
+2. The exact optimal weights may be split-dependent; therefore, the final hedge used method diversity instead of only public-score maximization.
+3. The private result supported the public trend for the top models, but the small gap between stacking and soft-vote shows that final fusion method selection still has uncertainty.
 
 Claims to avoid:
 
@@ -225,17 +226,12 @@ Claims to avoid:
 
 This study investigates binary text polarity classification under limited labeled data and ambiguous sentiment boundaries. We first establish reproducible sparse baselines using TF-IDF and linear classifiers, then move to Transformer-based models with stratified K-fold validation. Early results show that RoBERTa provides a strong single-model anchor, while adding DeBERTa-base gives limited but useful complementary signal. However, two-model soft-voting and stacking remain close to the original anchor, indicating that the model pool lacks task-specific sentiment information. We therefore introduce a sentiment-specialized `Elron/deberta-v3-large-sentiment` checkpoint and fine-tune it with the same 5-fold protocol. The resulting third backbone substantially improves both local OOF performance and public leaderboard score. Finally, OOF logistic stacking achieves the best public score, while an OOF-optimized soft-vote is selected as a method-diverse hedge for private evaluation.
 
-## Private Score Update Placeholder
+## Private Score Update
 
-Private leaderboard not released yet.
+The private leaderboard was released after the competition ended. The selected primary stacking candidate scored `0.79796`, and the selected OOF-optimized soft-vote hedge scored `0.79769`. The final leaderboard score was therefore `0.79796`, corresponding to rank `20` in the displayed final standings.
 
-After release, add:
+The public/private trend was consistent for the strongest candidates: the Day5 formal three-model stacking model had both the best public score and the best private score. At the same time, the optimized soft-vote hedge was extremely close on private score, which supports the decision to use a method-diverse second selected submission rather than selecting two highly correlated stacking variants.
 
-- private score for selected primary candidate
-- private score for selected hedge candidate
-- whether public/private ordering is preserved
-- final conclusion on stacking vs soft-vote hedge
+Final paragraph candidate:
 
-Suggested final paragraph template:
-
-> After the private leaderboard was released, the selected final candidates showed [consistent / divergent] behavior compared with public LB. This indicates that [final interpretation]. The overall experiment still supports the main conclusion that task-specialized third-model fine-tuning was the decisive improvement, while ensemble method selection controlled the final risk profile.
+> The private leaderboard confirmed that the main performance gain came from the fine-tuned sentiment-specialized third backbone. The best final score was achieved by OOF logistic stacking over RoBERTa, DeBERTa-base, and Elron DeBERTa-v3-large sentiment probabilities. The optimized soft-vote hedge performed almost identically on private data, indicating that the expanded three-model pool was robust, while stacking remained the strongest single final submission.

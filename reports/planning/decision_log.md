@@ -436,3 +436,29 @@ For each new leaderboard submission, append:
 1. Day6 confirms the final gain is robust across multiple three-model variants.
 2. The strongest single submission remains learned OOF stacking.
 3. The second selected submission should diversify fusion risk rather than chase a tiny public score difference inside the same stacking family.
+
+---
+
+## Private Leaderboard Final Result
+
+### Selected submissions
+1. `candidate_day5_formal_3way_stacking_elron_kfold.csv`
+   - Public score: `0.78925`
+   - Private score: `0.79796`
+2. `candidate_final_softvote_r05_d45_e50_oofopt.csv`
+   - Public score: `0.78760`
+   - Private score: `0.79769`
+
+### Final score and rank
+- Final score: `0.79796`
+- Displayed final rank: `20`
+
+### What was confirmed
+1. The Day5 formal three-model stacking candidate remained the best candidate on private score.
+2. The optimized soft-vote hedge was very close on private score and outperformed the C=0.3 stacking variant.
+3. The final two-submission strategy was reasonable: one best stacking candidate plus one method-diverse hedge.
+
+### Final decision for report
+1. Present `candidate_day5_formal_3way_stacking_elron_kfold.csv` as the best final model.
+2. Present `candidate_final_softvote_r05_d45_e50_oofopt.csv` as the final hedge model.
+3. Emphasize that third-model formalization was the main improvement, and stacking was the best final fusion method.

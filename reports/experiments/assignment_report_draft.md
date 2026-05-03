@@ -180,32 +180,35 @@ This avoids training the meta-model on in-sample predictions and reduces leakage
 
 ## 9. Final Results
 
-The main public leaderboard results were:
+The main public and private leaderboard results were:
 
-| Candidate | Method | Public Score |
-|---|---|---:|
-| `candidate_01_R04.csv` | RoBERTa single-model anchor | `0.75647` |
-| `candidate_day4_upside_roberta_deberta_oof_stacking_v1.csv` | RoBERTa + DeBERTa stacking | `0.75564` |
-| `candidate_day5_formal_softvote_r50_d20_e30.csv` | three-model conservative soft-vote | `0.77548` |
-| `candidate_day5_formal_3way_stacking_elron_kfold.csv` | three-model OOF stacking | `0.78925` |
-| `candidate_final_3way_stacking_c03_elron_kfold.csv` | regularized three-model stacking | `0.78815` |
-| `candidate_final_softvote_r05_d45_e50_oofopt.csv` | OOF-optimized three-model soft-vote | `0.78760` |
+| Candidate | Method | Public Score | Private Score |
+|---|---|---:|---:|
+| `candidate_01_R04.csv` | RoBERTa single-model anchor | `0.75647` | `0.76648` |
+| `candidate_day4_upside_roberta_deberta_oof_stacking_v1.csv` | RoBERTa + DeBERTa stacking | `0.75564` | `0.76824` |
+| `candidate_day5_formal_softvote_r50_d20_e30.csv` | three-model conservative soft-vote | `0.77548` | `0.78819` |
+| `candidate_day5_formal_3way_stacking_elron_kfold.csv` | three-model OOF stacking | `0.78925` | `0.79796` |
+| `candidate_final_3way_stacking_c03_elron_kfold.csv` | regularized three-model stacking | `0.78815` | `0.79728` |
+| `candidate_final_softvote_r05_d45_e50_oofopt.csv` | OOF-optimized three-model soft-vote | `0.78760` | `0.79769` |
 
 The results support two observations:
 
 1. Adding the fine-tuned sentiment-specialized third model produced the largest improvement.
-2. OOF stacking used the expanded model pool more effectively than fixed-weight soft-vote.
+2. OOF stacking used the expanded model pool most effectively, while OOF-optimized soft-vote provided a strong private-score hedge.
+3. The public/private ordering was mostly consistent for the best candidates: the best public model, `candidate_day5_formal_3way_stacking_elron_kfold.csv`, was also the best private model.
 
 ## 10. Final Submission Choice
 
-The final selected pair before private leaderboard release was:
+The final selected pair was:
 
-| Role | File | Public Score | Reason |
-|---|---|---:|---|
-| Primary | `candidate_day5_formal_3way_stacking_elron_kfold.csv` | `0.78925` | best public score and strongest validated route |
-| Hedge | `candidate_final_softvote_r05_d45_e50_oofopt.csv` | `0.78760` | method-diverse hedge using fixed-weight soft-vote |
+| Role | File | Public Score | Private Score | Reason |
+|---|---|---:|---:|---|
+| Primary | `candidate_day5_formal_3way_stacking_elron_kfold.csv` | `0.78925` | `0.79796` | best public and private score |
+| Hedge | `candidate_final_softvote_r05_d45_e50_oofopt.csv` | `0.78760` | `0.79769` | method-diverse hedge using fixed-weight soft-vote |
 
 Although `candidate_final_3way_stacking_c03_elron_kfold.csv` scored `0.78815`, I did not select it as the second final candidate because it is highly correlated with the primary stacking submission. The optimized soft-vote was slightly lower on public score but used a different fusion rule, making it a better private-score hedge.
+
+The private leaderboard supported this decision: the optimized soft-vote hedge (`0.79769`) was slightly better than the regularized stacking variant (`0.79728`) on private score.
 
 For ee-class, if only one CSV file should be submitted, I would submit the primary candidate and rename it as:
 
@@ -327,14 +330,30 @@ Before upload, check:
 3. labels are only `0` or `1`
 4. `row_id` order matches `test_no_answer_2022.csv`
 
-## 12. Current Private Score Placeholder
+## 12. Final Private Leaderboard Result
 
-Private leaderboard result is not available yet.
+The final leaderboard used the best private score among the selected submissions. My final private score was:
 
-After private release, add:
+```text
+0.79796
+```
 
-- private score of the primary submission
-- private score of the hedge submission
-- whether the public ranking was preserved
-- final conclusion about stacking vs soft-vote hedge
+This score came from:
 
+```text
+candidate_day5_formal_3way_stacking_elron_kfold.csv
+```
+
+Final standing:
+
+```text
+Rank 20 / 32 shown teams
+```
+
+The hedge submission, `candidate_final_softvote_r05_d45_e50_oofopt.csv`, had a private score of `0.79769`, which was only `0.00027` below the primary stacking model. This confirms that the final hedge was meaningful even though the stacking model remained the best final submission.
+
+Final conclusion:
+
+- The decisive improvement came from adding and fine-tuning the sentiment-specialized Elron DeBERTa-v3-large model.
+- OOF stacking achieved the best final score.
+- OOF-optimized soft-vote was a strong method-diverse hedge and performed very close to stacking on the private leaderboard.
