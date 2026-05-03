@@ -18,7 +18,12 @@ Required naming format:
 <studentID>_<name>_kaggle2.docx
 ```
 
-Use the actual student ID and name before final upload.
+Actual file names for this submission:
+
+```text
+114423046_蔣侑宸_kaggle2.csv
+114423046_蔣侑宸_kaggle2.docx
+```
 
 ## Final CSV Source
 
