@@ -322,6 +322,20 @@ A Logistic Regression meta-model was trained on OOF probabilities only. It was t
 
 ## 11. Final Results
 
+### 11.1 Evaluation Interpretation
+
+The experiment used three evaluation signals, but they were not interpreted in the same way:
+
+| Signal | How it was used |
+|---|---|
+| Local OOF Accuracy/F1 | Main pre-submission validation signal for comparing methods, checking ensemble behavior, and detecting possible implementation problems |
+| Public Score | Limited external feedback during the competition; useful for direction checking but not reliable enough to optimize blindly |
+| Private Score | Final hidden-test generalization result after the competition ended; used for the final conclusion |
+
+Therefore, local OOF performance was used to decide which methods were reasonable to submit, while public/private leaderboard scores were used to verify whether those methods generalized beyond the training folds.
+
+### 11.2 Main Results
+
 The main local and leaderboard results were:
 
 ![Figure 3. Leaderboard progression of main candidates.](../figures/leaderboard_progression.png)
