@@ -1,5 +1,8 @@
 # Kaggle Assignment Report Draft
 
+> Working notes only. The final English submission source is
+> `reports/experiments/assignment_report_final_en.md`.
+
 > File name for ee-class submission: `<studentID>_<name>_kaggle2.docx`  
 > Final CSV file name for ee-class submission: `<studentID>_<name>_kaggle2.csv`
 

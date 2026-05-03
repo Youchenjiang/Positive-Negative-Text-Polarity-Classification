@@ -87,7 +87,7 @@ results from:
 
 ```text
 reports/experiments/assignment_report_final_en.md
-reports/experiments/assignment_report_draft.md
+reports/experiments/assignment_report_working_notes.md
 reports/experiments/baseline_report.md
 reports/experiments/baseline_context_experiments_report.md
 reports/experiments/roberta_kfold_report_seed42_r04_fix.md
