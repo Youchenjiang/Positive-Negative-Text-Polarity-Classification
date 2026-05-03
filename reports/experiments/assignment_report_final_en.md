@@ -103,6 +103,8 @@ The main design principles were:
 
 The project was organized as a staged workflow. Each stage had a specific purpose, and the result of one stage determined the next step. The goal was not to randomly try many models, but to build a reproducible path from a simple baseline to a stronger final ensemble.
 
+![Figure 1. Overall experimental workflow.](../figures/overall_workflow.png)
+
 ```text
 Dataset check
   -> sparse TF-IDF baselines
@@ -234,6 +236,8 @@ This was the first major route-level improvement and justified using the third m
 
 The final submission can be reproduced from three model branches and two ensemble scripts. The final branch artifacts were:
 
+![Figure 2. Final three-model ensemble architecture.](../figures/final_ensemble_architecture.png)
+
 | Branch | OOF Artifact | Test Probability Artifact |
 |---|---|---|
 | RoBERTa R04 | `reports/artifacts/roberta_kfold_oof_seed42_r04_fix.csv` | `reports/artifacts/test_prob_seed42_r04_fix.csv` |
@@ -319,6 +323,8 @@ A Logistic Regression meta-model was trained on OOF probabilities only. It was t
 ## 11. Final Results
 
 The main public and private leaderboard results were:
+
+![Figure 3. Leaderboard progression of main candidates.](../figures/leaderboard_progression.png)
 
 | Candidate | Method | Public Score | Private Score |
 |---|---|---:|---:|
